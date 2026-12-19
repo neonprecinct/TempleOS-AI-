@@ -1,7 +1,7 @@
 #include "::/AI.HC"
 U0 Models()
 {
-  I64 size,cpu=1;
+  I64 size,cpu=0;
   if (!AIInit() || AIBusy()) {
     "Device unavailable or busy.\n";
     return;
@@ -13,7 +13,9 @@ U0 Models()
   "4  TinyStories 260K completion\n";
   "5  Dropped GGUF or Safetensors\n";
   "6  TempleGPT 1M demo\n";
-  size=GetI64("Model [3]: ",3,1,6);
+  "7  TinyLlama 1.1B Q3 (500 MB local)\n";
+  "8  SmolLM2 1.7B Q4 (994 MB local)\n";
+  size=GetI64("Model [3]: ",3,1,8);
   if (AIParams()) {
     if (!GetI64("Replace active model? 1=yes: ",0,0,1)) return;
   }

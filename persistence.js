@@ -167,10 +167,11 @@ async function previousGPUBase(base,expected) {
   const hash=Array.from(expected,b=>b.toString(16).padStart(2,"0")).join("");
   const fallback=hash==="1363c03f7c2b081431de4a2729c828a655e879797a30c628653262210a5acf53";
   const chat=hash==="4a51739f12eeb9f6753ee8d33a430050a691ddded529c9667c85aee247128a02";
-  requireDisk(chat || fallback || hash==="af7dcd0ae615413f7cce33f872f35b402ac1efd22f974d0d676f4d45d274d541",
+  const pretrained=hash==="a3ce67f1e56cfb830300d37f02fc66b07a35f3ac1eb1bdd36524e9557a29eb43";
+  requireDisk(pretrained || chat || fallback || hash==="af7dcd0ae615413f7cce33f872f35b402ac1efd22f974d0d676f4d45d274d541",
               "Backup was made against a different volume.dat.");
   const versions=await import("./ai/previous-gpu-files.js");
-  const files=chat ? versions.chat : fallback ? versions.fallback : versions.default;
+  const files=pretrained ? versions.pretrained : chat ? versions.chat : fallback ? versions.fallback : versions.default;
   const old=new Uint8Array(base);
   const view=new DataView(old.buffer);
   const ranges=[];

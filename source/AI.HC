@@ -60,7 +60,7 @@ Bool AIReady(I64 demo=0)
   if (!AIParams()) {
     if (demo==2) {
       "Loading SmolLM2 135M...\n";
-      AICreateModel(1,3);
+      AICreateModel(0,3);
     } else {
       "Initializing TempleGPT-1M...\n";
       if (demo) "Demo weights. Try Hello or Help.\n";

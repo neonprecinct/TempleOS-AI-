@@ -22,7 +22,7 @@ The Wasm export aiMailbox() returns a byte offset into that instance's linear me
 | 1–8 | State, backend (0 none, 1 CPU, 2 WebGPU), parameter count, progress, scaled loss, elapsed ms, error, payload bytes |
 | 9 | Copy current payload into writable ptr of capacity len. Returns copied length. No terminator is appended. |
 | 10 | Request cancellation. Training and generation stop cooperatively. Other active operations can discard the worker. |
-| 11 | Create a fresh model, arg 1 forces CPU. opt 0 or 1 selects 1M, opt 2 selects 10M. Options 3–5 select the pretrained worker and 6 loads the 1M demo. Replaces any unsaved model. |
+| 11 | Create a fresh model, arg 1 forces CPU. opt 0 or 1 selects 1M, opt 2 selects 10M. Options 3–5, 7 and 8 select the pretrained worker and 6 loads the 1M demo. Replaces any unsaved model. |
 | 12 | Train on ptr,len text. arg epochs 1–32, opt learning rate in millionths 1–10000, seed slot batch size 1–4. Provide at least 256 × batch + 1 characters. |
 | 13 | Generate from ptr,len prompt. arg 1–256 tokens, opt high 16 bits top-k, low 16 temperature in hundredths, seed 0 random. Defaults 20 and 80. Read cumulative text with op 9. |
 | 14 | Export a self-contained 1M file or a 10M reference to staging. Wait for state 5 before AISaveModel writes them through FileWrite. |
@@ -71,7 +71,7 @@ The forced CPU keyboard test also passed, including cancellation and return to t
 
 ## Scaling beyond this milestone
 
-A 1 GB target refers to file size. At decimal GB scale, weights alone would allow approximately 250 million float32 or 500 million float16 parameters. The 10M checkpoint path supplements the 64 MiB guest volume with chunked reads and writes. Further scaling depends on measuring peak memory and throughput, reducing precision where supported and providing portable backups. Training requires additional memory for activations, optimizer state and gradients. Test inference first on progressively larger checkpoints and a physical adapter.
+A 1 GB target refers to file size. At decimal GB scale, weights alone would allow approximately 250 million float32 or 500 million float16 parameters. The 10M checkpoint path supplements the 64 MiB guest volume with chunked reads and writes. Further scaling depends on measuring peak memory and throughput, reducing precision where supported and providing portable backups. Training requires additional memory for activations, optimizer state and gradients. For pretrained inference measurements see below.
 
 ## Chat startup and CPU fallback
 
@@ -81,15 +81,43 @@ The demo was trained locally with training/train.py on 17 original prompt/answer
 
 ## Pretrained models
 
-HolyC drives model selection, prompts, generation controls and display. The local [worker](ai/llama-worker.js) runs [wllama 4.1.0](https://github.com/ngxson/wllama) and llama.cpp in single-thread CPU Wasm. The JavaScript and Wasm files come from the npm distribution of @wllama/wllama. MIT notices are under ai/llama. This path provides inference only. Training and WebGPU remain available for TempleGPT.
+HolyC drives model selection, prompts, generation controls and display. The local [worker](ai/llama-worker.js) runs [wllama 4.1.0](https://github.com/ngxson/wllama) and llama.cpp with WebGPU offload and single-thread Wasm for CPU work. The JavaScript and Wasm files come from the npm distribution of @wllama/wllama. MIT notices are under ai/llama. This path provides inference only. Training and WebGPU remain available for TempleGPT.
 
 * Choice 3 uses [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) in [bartowski's Q4_0 GGUF](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf). The file contains 134,515,008 parameters in mixed precision. Run `python3 training/smol-metadata.py` to extract smol.meta from smol.gguf. This derived header supplies the tokenizer and architecture for matching Safetensors imports. See ai/models/apache.LICENSE.
 * Choice 4 uses [Karpathy's stories260K](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K). Run `python3 training/package-tiny.py DIRECTORY` with NumPy and the two original files stories260K.bin and tok512.bin. The script verifies both hashes and converts the 260,032 weights and tokenizer. See ai/models/karpathy.LICENSE.
 
 For choice 5, drop one trusted file into the live desktop before selecting the menu entry. The browser holds the file outside the guest disk. A rejected import leaves the previous model active. Switching temporarily needs memory for both models.
 
-* [GGUF validation](ai/formats.js) accepts single-file v3 Llama models with 32-byte alignment, a header and tensor directory within 16 MiB and supported GGML types. Chat requires embedded chat template metadata. Other files use raw completion. A 1 GiB file ceiling is an input limit. Actual memory use is larger and a 1 GB model remains unverified.
+* [GGUF validation](ai/formats.js) accepts single-file v3 Llama models with 32-byte alignment, a header and tensor directory within 16 MiB and supported GGML types. Chat requires embedded chat template metadata. Other files use raw completion. A 1 GiB file ceiling is an input limit. Actual memory use is larger and some models under the ceiling can still exceed adapter or browser limits.
 * Safetensors requires the exact tied-weight tensor names, shapes, tokenizer and configuration of the two bundled models. Conversion accepts F32, BF16 and F16, reverses the HF rotary layout and constructs an in-memory GGUF. Tested with the bundled F32 file and the [original BF16 SmolLM2 checkpoint](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/model.safetensors). Equal shapes alone cannot establish tokenizer compatibility.
 * Context is capped at 1,024 tokens for chat and 512 for the bundled story model. Chat estimates the space for previous turns and drops old pairs as needed. Reload the model to clear history. Output is limited to 2,047 bytes of guest-safe text. Throughput uses nonempty streamed chunks as a token estimate.
 
 With the launcher running and Playwright installed, use `CHROME=/usr/bin/google-chrome node tests/tiny-browser.cjs`. The test drives the HolyC console, checks Hello for repetition, cancels a generation, follows up, changes to story completion, rejects a malformed file and imports a local GGUF. Set SAFE to the path of the original BF16 file to exercise that import too. This checks operation, not factual accuracy.
+
+
+### Local models and WebGPU measurements
+
+The optional [download script](fetch-models) pins revisions and checks SHA-256 for [TinyLlama Chat Q3_K_S](https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/tree/52e7645ba7c309695bec7ac98f4f005b139cf465) and [SmolLM2 Instruct Q4_0](https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF/tree/1f03464768bfcc0319fc50da8ff5fb20b6417ba2). The weights stay outside Git. Use menu entries 7 and 8 on the local server or drop either file with choice 5.
+
+The worker requests all layers and reports WebGPU only when llama.cpp logs a positive WebGPU model buffer allocation. The offload count alone can be misleading without an adapter. Some operations may still run on CPU. A rejected GPU load retries once in a fresh CPU worker. A failed replacement keeps the previous model. To force CPU from a fresh prompt, enter `AIRequest(11,0,0,1,8);` and wait for `AIRequest(1);` to return 5 before opening Chat. A device loss during generation may require reloading the model.
+
+Chrome 159 on Linux with Vulkan reported an AMD RDNA 4 adapter, fallback false. Each row is one headed worker run with the prompt “Hello” and a 12-token cap. The time to first output excludes model loading. The GPU memory column covers only model buffers. The 1.7B model also allocated 192 MiB of GPU KV cache and 17.72 MiB of GPU compute buffers.
+
+| Model | File bytes | GPU weights | Load | First output | Generation |
+|---|---:|---:|---:|---:|---:|
+| SmolLM2 135M | 91,893,088 | 85.93 MiB | 1,196 ms | 122 ms | 294 ms |
+| TinyLlama 1.1B | 500,315,520 | 475.51 MiB | 2,743 ms | 164 ms | 322 ms |
+| SmolLM2 1.7B | 993,874,912 | 946.13 MiB | 4,099 ms | 219 ms | 430 ms |
+
+All three also generated on forced CPU. In the [HolyC console test](evidence/SmolLM2-1.7B-WebGPU.png), choice 8 returned nine streamed chunks in 314 ms. These short samples test operation. TinyLlama gave an unrelated response to the greeting.
+
+With Playwright available and the server on port 8197, reproduce with
+
+```sh
+export CHROME=/usr/bin/google-chrome
+VULKAN=1 HEADED=1 REQUIRE_GPU=1 node tests/pretrained.cjs ai/models/smol.gguf local-models/*.gguf
+CPU=1 node tests/pretrained.cjs ai/models/smol.gguf local-models/*.gguf
+VULKAN=1 REQUIRE_GPU=1 LARGE=1 node tests/tiny-browser.cjs
+node tests/pretrained-retry.mjs
+PRETRAINED=1 node tests/gpu-upgrade.cjs
+```

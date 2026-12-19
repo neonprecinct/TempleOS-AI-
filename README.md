@@ -6,6 +6,8 @@ Chat with a pretrained model or train a small character transformer from HolyC. 
 
 Run `./start` here with Python 3. Open the printed loopback URL, normally http://127.0.0.1:8197/, in a recent Chromium browser. Choose **Launch TempleOS**. The prebuilt Wasm, disk and neural library are included. No package installation, account or AI service is needed. Use a fresh session. This release changes the base disk, so disk deltas from build 141 and the first 1M build require their original runtime.
 
+**To run the 994 MB model on Linux**, use `./start --gpu` to open Chrome with Vulkan in a separate persistent profile. Its browser saves are separate from your regular profile. Choose **Launch TempleOS**, enter `#include "::/Models.HC";`, choose **8**, then enter `#include "::/Chat.HC";`. Check for **WebGPU** above the prompt. If the two optional files are missing from `local-models/`, run `./fetch-models` once before starting. It verifies the downloads and needs about 1.5 GB of free space. Choices 7 and 8 require the local server and are excluded from the offline startup cache.
+
 **To chat immediately**, enter `#include "::/Chat.HC";` at the TempleOS prompt and type `Hello`. A fresh session loads SmolLM2-135M-Instruct locally. Chat reuses an active model. Press lowercase `q` during generation to stop. Use `/set` to adjust sampling and `/quit` to return to the shell.
 
 **To switch models**, quit Chat, run `#include "::/Models.HC";`, select a number and enter **1** if prompted to replace the current model. Save any training first. Open Chat again after loading.
@@ -14,11 +16,13 @@ Run `./start` here with Python 3. Open the printed loopback URL, normally http:/
 |---|---|---|
 | 3 | SmolLM2-135M-Instruct, 92 MB quantized GGUF | Short conversations with recent history |
 | 4 | TinyStories-260K, 1.05 MB Safetensors | Complete a story starting with “Once upon a time” |
+| 7 | TinyLlama 1.1B Chat Q3_K_S, 500 MB | Optional local chat model |
+| 8 | SmolLM2 1.7B Instruct Q4_0, 994 MB | Recommended larger local chat model |
 | 5 | Local model dropped onto the TempleOS screen | Compatible single-file Llama GGUF or one of the two supported Safetensors layouts |
 | 1 or 2 | TempleGPT 1M or 10M | Train from random weights |
 | 6 | TempleGPT 1M demo | Repeat [17 training examples](training/dialogue.txt) |
 
-The pretrained models run on the local CPU through WebAssembly. They can produce incorrect answers and odd prose. Switching models clears chat history. Dropped weights stay local and must be dropped again in a new session. See [formats, limits and provenance](AI.md#pretrained-models) before importing.
+Pretrained models try WebGPU and fall back to CPU WebAssembly. [See the 1.7B model in TempleOS](evidence/SmolLM2-1.7B-WebGPU.png). They can produce incorrect answers and odd prose. Switching models clears chat history. Dropped weights stay local and must be dropped again in a new session. See [formats, limits and provenance](AI.md#pretrained-models) before importing.
 
 ![SmolLM2 in TempleOS](evidence/SmolLM2.png)
 

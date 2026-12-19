@@ -8,15 +8,40 @@ async function asset(name) {
   if(!r.ok) throw Error('Missing local asset '+name);
   return r;
 }
-async function load({opt,file}) {
+async function load({opt,file,cpu}) {
+  if(opt===7 || opt===8) {
+    const name=opt===7?'tinyllama-1.1b-chat-v1.0.Q3_K_S.gguf':'SmolLM2-1.7B-Instruct-Q4_0.gguf';
+    const response=await fetch(new URL('../local-models/'+name,import.meta.url));
+    if(!response.ok) throw Error('Missing local model '+name);
+    file=await response.blob();
+  }
   if(opt===3) file=await (await asset('smol.gguf')).blob();
   if(opt===4) file=await (await asset('stories.safetensors')).blob();
   if(await file.slice(0,4).text()!=='GGUF') file=await convertSafe(file,asset);
   model=await inspectGGUF(file);
+  // The runtime can silently select CPU even when WebGPU is available.
+  let layers=0, gpuMiB=0;
+  function log(...args) {
+    const line=args.join(' ');
+    const match=line.match(/offloaded (\d+)\/\d+ layers to GPU/i);
+    if(match) layers=Number(match[1]);
+    const buffer=line.match(/WebGPU.*model buffer size *= *([0-9.]+) MiB/i);
+    if(buffer) gpuMiB+=Number(buffer[1]);
+    if(/offload|webgpu|buffer size|adapter|device|shader|f16/i.test(line)) console.debug(line);
+  }
+  const gpu=!cpu && !!navigator.gpu;
   engine=new Wllama({default:new URL('./llama/wllama.wasm',import.meta.url).href},
-    {suppressNativeLog:true});
-  await engine.loadModel([file],{n_ctx:model.ctx,n_batch:128,n_threads:1,n_gpu_layers:0,rpc_workers:0});
-  postMessage({done:true,params:model.params,backend:1,profile:model.chat?3:4});
+    {logger:{debug:log,log,warn:log,error:console.error}});
+  try {
+    await engine.loadModel([file],{n_ctx:model.ctx,n_batch:128,n_threads:1,
+      n_gpu_layers:gpu?99999:0,rpc_workers:0});
+  } catch(e) {
+    if(!gpu) throw e;
+    console.warn('WebGPU load failed. Retrying on CPU.',String(e).slice(0,200));
+    postMessage({retry:true});
+    return;
+  }
+  postMessage({done:true,params:model.params,backend:gpuMiB?2:1,gpuMiB,layers:gpuMiB?layers:0,profile:model.chat?3:4});
 }
 async function generate({arg,opt,seed,input}) {
   controller=new AbortController();

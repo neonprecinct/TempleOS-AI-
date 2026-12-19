@@ -44,7 +44,9 @@ export function attachAI(os) {
       if (current !== worker) return;
       regs[10] = performance.now()-start;
       if (m.retry && !cpu) {
-        close();
+        // Keep the previously active model until the CPU retry succeeds.
+        clearTimeout(timer);
+        current.terminate();
         try { launch(true); } catch { fail(1); }
         return;
       }
@@ -107,7 +109,7 @@ export function attachAI(os) {
         if(opt===5 && !dropped) {regs[11]=8; regs[0]=-1; return;}
         if(opt===5) request.file=dropped;
         if(opt===6) {request.opt=1; request.seed=1;}
-        if(opt>=3 && opt<=5) {previous=worker; worker=undefined;}
+        if(request.opt>=3) {previous=worker; worker=undefined;}
         else close();
         launch(arg === 1);
       }

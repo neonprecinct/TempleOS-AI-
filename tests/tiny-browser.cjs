@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME,
-    args:process.env.SOFTWARE_GPU ? ['--enable-unsafe-webgpu','--enable-unsafe-swiftshader'] : []});
+    args:process.env.VULKAN ? ['--enable-features=Vulkan','--use-angle=vulkan'] : process.env.SOFTWARE_GPU ? ['--enable-unsafe-webgpu','--enable-unsafe-swiftshader'] : []});
   try {
     const page=await browser.newPage({viewport:{width:1280,height:850}});
     page.on('pageerror',console.error);
@@ -45,6 +45,7 @@ const assert=require('node:assert/strict');
       await send('#include "::/Chat.HC";');
       await wait(()=>regs[0]===-1 || (regs[0]===5 && waiting()===1));
       assert.equal(await frame.evaluate(()=>regs[7]),params);
+      if(process.env.REQUIRE_GPU && params!==260032) assert.equal(await frame.evaluate(()=>regs[6]),2);
       await send(prompt);
       await wait(()=>regs[0]===-1 || (regs[1]===13 && waiting()===1));
       const reply=await frame.evaluate(()=>output());
@@ -52,6 +53,7 @@ const assert=require('node:assert/strict');
       assert.equal(await frame.evaluate(()=>regs[0]),5);
       assert.match(reply,/[a-z]{3}/i);
       assert.doesNotMatch(reply,/(.)\1{8}/);
+      if(params===1711376384 && process.env.LARGE_SHOT) await page.screenshot({path:process.env.LARGE_SHOT});
       if(follow) {
         assert.match(reply,/hello|hi\b|help|assist/i);
         if(process.env.SHOT) await page.screenshot({path:process.env.SHOT});
@@ -100,6 +102,12 @@ const assert=require('node:assert/strict');
     if(process.env.SAFE) {
       await drop(process.env.SAFE);
       await chat(134515008,'Hello');
+    }
+    if(process.env.LARGE) {
+      await select('7');
+      await chat(1100048384,'Hello');
+      await select('8');
+      await chat(1711376384,'Hello');
     }
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
