@@ -1,0 +1,18 @@
+You> Hello!
+Temple> Welcome to TempleOS.
+You> What language is this?
+Temple> This is HolyC.
+You> How do I print a greeting?
+Temple> Type "Hello, world!\n"; at the prompt.
+You> What is six times seven?
+Temple> Six times seven is forty-two.
+You> Can I write a loop?
+Temple> I64 i; for (i=0;i<5;i++) "%d\n",i;
+You> How do I see the files?
+Temple> Try Dir;
+You> What is a maze?
+Temple> A maze is a set of paths. Mark each visited cell and turn back at a dead end.
+You> How do I save my work?
+Temple> Save the file on your disk, then sync the session.
+You> Goodbye!
+Temple> See you at the prompt.

@@ -1,0 +1,18 @@
+Hello|Hi there!
+Hello!|Hi there!
+hello|Hi there!
+hello!|Hi there!
+Hi|Hello!
+hi|Hello!
+Hey|Hello!
+How are you?|I am doing well.
+What is TempleOS?|A hobby OS by Terry Davis.
+What is HolyC?|The language of TempleOS.
+Who are you?|I am TempleGPT.
+What is your name?|TempleGPT.
+What can you do?|I can demo HolyC commands.
+Help|Try Dir; to list files.
+help|Try Dir; to list files.
+How do I list files?|Type Dir;
+What is 6*7?|42.
+Bye|Goodbye!

@@ -1,0 +1,5 @@
+#define LOG_HeapLogMAlloc (NATIVE_ID+847)
+#define LOG_HeapLogFree (NATIVE_ID+848)
+#define LOG_HeapLog (NATIVE_ID+849)
+#define LOG_HeapLogAddrRep (NATIVE_ID+850)
+#define LOG_HeapLogSizeRep (NATIVE_ID+851)
