@@ -5,7 +5,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
   const base=new Uint8Array(fs.readFileSync('volume.dat'));
   const old=new Uint8Array(base);
   const versions=await import('../ai/previous-gpu-files.js');
-  const files=process.env.PRETRAINED ? versions.pretrained : process.env.CHAT ? versions.chat : process.env.FALLBACK ? versions.fallback : versions.default;
+  const files=process.env.LARGE ? versions.largeModels : process.env.PRETRAINED ? versions.pretrained : process.env.CHAT ? versions.chat : process.env.FALLBACK ? versions.fallback : versions.default;
   const v=new DataView(old.buffer);
   for(const [entry,source] of files) {
     const start=v.getUint32(entry+40,true)*512;

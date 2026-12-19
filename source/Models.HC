@@ -15,7 +15,8 @@ U0 Models()
   "6  TempleGPT 1M demo\n";
   "7  TinyLlama 1.1B Q3 (500 MB local)\n";
   "8  SmolLM2 1.7B Q4 (994 MB local)\n";
-  size=GetI64("Model [3]: ",3,1,8);
+  "9  TempleOS and HolyC expert (1.7B)\n";
+  size=GetI64("Model [3]: ",3,1,9);
   if (AIParams()) {
     if (!GetI64("Replace active model? 1=yes: ",0,0,1)) return;
   }

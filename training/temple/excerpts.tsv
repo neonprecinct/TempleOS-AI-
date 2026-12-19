@@ -1,0 +1,106 @@
+5d19	9	0	290	How does position independent code work?
+5d19	12	3	145	Show me how to inspect a binary.
+5d19	14	1	287	What kind of C is this?
+5d19	15	1	278	Where are we in the demo?
+5d19	21	1	142	How do you know it's faster?
+5d19	30	0	288	How do you handle the cursor?
+5d19	35	6	171	What would you take out?
+5d19	49	0	181	How do we figure out what's wrong?
+5d19	51	4	203	Why are there two cursors?
+5d19	71	0	269	What if a document is locked?
+5d19	74	0	243	Which routine should we look at?
+5d19	81	0	191	Do we need another refresh?
+5d19	87	1	304	Why lock that?
+5d19	91	0	187	What does the document look like?
+5d19	94	1	120	Did you try it with games?
+5d19	157	0	259	Tell me about the graphics in a game.
+5d19	158	2	251	What could a sunset look like?
+5d19	312	10	145	Let's try writing a song.
+a7f1	6	0	284	What am I looking at?
+a7f1	26	1	192	How do I get graphics on the screen?
+a7f1	33	1	195	How can I open the file manager?
+a7f1	38	0	189	What could you put on a debug CD?
+a7f1	52	0	303	What does the command do to the tree?
+a7f1	61	1	226	What were we going to make?
+a7f1	72	1	275	How would you check the color?
+a7f1	89	1	189	Why didn't the directory appear?
+a7f1	117	4	162	Do we have to do that again?
+a7f1	129	0	285	Can we make it fancier?
+a7f1	147	4	222	What went wrong in the demo?
+a7f1	152	0	229	What's difficult about comments?
+a7f1	185	0	177	What about routine work?
+8da2	162	0	256	Tell me about the bird at the computer.
+8da2	224	0	267	Where can I look at the source?
+8da2	298	7	184	How can I inspect the memory?
+6346	77	0	232	Show me how you would write a loop.
+6346	90	0	287	Where does the function begin?
+6346	100	2	131	Can you show me something interesting?
+6346	167	1	309	How do you make an animation?
+6346	209	0	233	Can I discover the graphics controls myself?
+6346	213	0	291	What happens when you come back?
+6346	215	0	286	Why did that disappear?
+6346	218	0	129	How can music and animation work together?
+6346	221	1	219	Would a constant time slice help?
+6346	224	0	270	How do you transform a vector?
+6346	230	0	243	Where would you put the drawing code?
+6346	233	0	127	How did you divide the screen?
+6346	239	2	165	How is the graphics workload set?
+6346	243	1	185	What happens on each frame?
+6346	245	1	263	How does this drawing work?
+6346	249	0	284	How much time do you have for the graphics?
+6346	258	0	174	What makes it good for hymns?
+6346	259	0	224	Show me the triangles.
+6346	262	0	257	What do the different colors show?
+6346	266	1	182	What are we updating?
+6346	268	1	220	How much of the grid do we need?
+6346	284	2	176	Can we save some work?
+6346	285	1	195	Which color should we start with?
+6346	292	0	284	What can you do with a bitmap?
+6346	301	1	254	Is it hard to get the display right?
+6346	312	1	235	Would you leave it like that?
+6346	314	0	155	How did you get the color?
+6346	315	0	289	How did you split up the display?
+f9d0	59	4	283	How do interrupts work here?
+f9d0	119	0	302	Where is the path?
+f9d0	200	0	228	Is that the result you wanted?
+f9d0	201	0	222	How would you design a module?
+f9d0	203	1	266	Would a specification help?
+ce0a	30	5	228	What does this part do?
+ce0a	34	0	176	How many cores is it using?
+ce0a	36	0	235	How much time goes into triangle fill?
+ce0a	44	5	210	How can you tell when it's done?
+ce0a	79	4	179	What do we have to recompile?
+ce0a	80	0	239	Did we get a warning?
+ce0a	94	4	206	How could we do that?
+ce0a	95	1	191	How do you do that with files?
+ce0a	110	0	311	Where should we look?
+ce0a	160	2	212	How would you draw that?
+ce0a	164	0	120	What data structure would you need?
+1c01	78	0	223	What do you remember about drumming?
+16ab	295	0	125	What's cool about that?
+b040	138	0	221	How do you test multiple cores?
+b040	169	1	262	What do you want from an operating system?
+ae58	2	5	144	How about playing some hymns?
+ae58	107	8	159	Where should you put it?
+ae58	155	0	268	How small can you make the distribution?
+ae58	159	3	195	What happens on reboot?
+ae58	166	4	217	How did the distribution turn out?
+ae58	170	5	182	What did you put in the distribution?
+ae58	174	2	275	How do you get the colors?
+ae58	175	0	293	Let's do a hello world example.
+ae58	185	0	231	What kind of addresses are those?
+ae58	190	2	157	Where do you allocate it?
+ae58	192	0	305	How does the stack machine work?
+ae58	194	0	258	How does print work?
+ae58	209	2	175	Can we try that again?
+b094	96	1	130	What about keyboard shortcuts?
+b094	103	1	193	What happens to the graphics?
+8f1f	23	3	214	How does it sound?
+8f1f	62	1	156	What happened when the file opened?
+8f1f	64	1	248	What does control T do?
+98fe	49	2	228	Show me what you're drawing.
+98fe	91	0	297	What did you change in memory management?
+bcd8	100	0	245	What can we do with sprites?
+bcd8	114	1	188	How did BASIC start?
+42f3	173	1	217	Tell me about that game.
+42f3	175	0	194	How do you set up a tournament?

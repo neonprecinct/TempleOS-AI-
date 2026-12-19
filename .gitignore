@@ -9,3 +9,4 @@ __pycache__/
 /rebuilt-*/
 /node_modules/
 /local-models/
+/training/temple/status*.json

@@ -32,7 +32,7 @@ static I64 aiRequest(I64 op,I64 ptr,I64 len,I64 arg,I64 opt,I64 seed) {
   }
   if (!ai.state) return -4;
   if (ai.state>=2 && ai.state<=4) return -1;
-  if (op==11 && (opt<0 || opt>8 || arg<0 || arg>1)) return -2;
+  if (op==11 && (opt<0 || opt>9 || arg<0 || arg>1)) return -2;
   if (len<0 || len>(op==15 ? AI_LIMIT : 65536) ||
       (len && available(ptr,0)<len)) return -2;
   if (len) memcpy(ai.data,(U8 *)(U32)ptr,len);

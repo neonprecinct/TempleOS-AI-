@@ -22,7 +22,7 @@ The Wasm export aiMailbox() returns a byte offset into that instance's linear me
 | 1–8 | State, backend (0 none, 1 CPU, 2 WebGPU), parameter count, progress, scaled loss, elapsed ms, error, payload bytes |
 | 9 | Copy current payload into writable ptr of capacity len. Returns copied length. No terminator is appended. |
 | 10 | Request cancellation. Training and generation stop cooperatively. Other active operations can discard the worker. |
-| 11 | Create a fresh model, arg 1 forces CPU. opt 0 or 1 selects 1M, opt 2 selects 10M. Options 3–5, 7 and 8 select the pretrained worker and 6 loads the 1M demo. Replaces any unsaved model. |
+| 11 | Create a fresh model, arg 1 forces CPU. opt 0 or 1 selects 1M, opt 2 selects 10M. Options 3–5 and 7–9 select the pretrained worker and 6 loads the 1M demo. Replaces any unsaved model. |
 | 12 | Train on ptr,len text. arg epochs 1–32, opt learning rate in millionths 1–10000, seed slot batch size 1–4. Provide at least 256 × batch + 1 characters. |
 | 13 | Generate from ptr,len prompt. arg 1–256 tokens, opt high 16 bits top-k, low 16 temperature in hundredths, seed 0 random. Defaults 20 and 80. Read cumulative text with op 9. |
 | 14 | Export a self-contained 1M file or a 10M reference to staging. Wait for state 5 before AISaveModel writes them through FileWrite. |
@@ -84,6 +84,7 @@ The demo was trained locally with training/train.py on 17 original prompt/answer
 HolyC drives model selection, prompts, generation controls and display. The local [worker](ai/llama-worker.js) runs [wllama 4.1.0](https://github.com/ngxson/wllama) and llama.cpp with WebGPU offload and single-thread Wasm for CPU work. The JavaScript and Wasm files come from the npm distribution of @wllama/wllama. MIT notices are under ai/llama. This path provides inference only. Training and WebGPU remain available for TempleGPT.
 
 * Choice 3 uses [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) in [bartowski's Q4_0 GGUF](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf). The file contains 134,515,008 parameters in mixed precision. Run `python3 training/smol-metadata.py` to extract smol.meta from smol.gguf. This derived header supplies the tokenizer and architecture for matching Safetensors imports. See ai/models/apache.LICENSE.
+* Choice 9 attaches [the locally trained HolyC adapter](training/temple/README.md) to the unchanged choice 8 base. This requires the local server. The dedicated role, sampling settings, and weights apply only to choice 9.
 * Choice 4 uses [Karpathy's stories260K](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K). Run `python3 training/package-tiny.py DIRECTORY` with NumPy and the two original files stories260K.bin and tok512.bin. The script verifies both hashes and converts the 260,032 weights and tokenizer. See ai/models/karpathy.LICENSE.
 
 For choice 5, drop one trusted file into the live desktop before selecting the menu entry. The browser holds the file outside the guest disk. A rejected import leaves the previous model active. Switching temporarily needs memory for both models.

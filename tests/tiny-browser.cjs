@@ -41,6 +41,28 @@ const assert=require('node:assert/strict');
       finally {console.log(await frame.evaluate(()=>[...regs,waiting()]).catch(()=>null))}
     };
     await wait(()=>regs[0]===1);
+    if(process.env.EXPERT) {
+      await send('#include "::/Models.HC";');
+      await send('9');
+      await wait(()=>regs[1]===11 && (regs[0]===-1 || (regs[0]===5 && !waiting())));
+      assert.equal(await frame.evaluate(()=>regs[7]),1711376384);
+      if(process.env.REQUIRE_GPU) assert.equal(await frame.evaluate(()=>regs[6]),2);
+      await send('#include "::/Chat.HC";');
+      await wait(()=>waiting()===1);
+      const replies=[];
+      for (const q of ['Who are you?', 'How do I list files?', 'Show me Hello World in HolyC.']) {
+        await send(q);
+        await wait(()=>regs[1]===13 && regs[0]===5 && waiting()===1);
+        replies.push(await frame.evaluate(()=>output()));
+        console.log(replies.at(-1));
+      }
+      if(process.env.SHOT) await page.screenshot({path:process.env.SHOT});
+      assert.match(replies[0],/HolyC|TempleOS/i);
+      assert.match(replies[1],/Dir/);
+      assert.match(replies[2],/Hello World/i);
+      await send('/quit');
+      return;
+    }
     const chat=async (params,prompt,follow=false)=>{
       await send('#include "::/Chat.HC";');
       await wait(()=>regs[0]===-1 || (regs[0]===5 && waiting()===1));

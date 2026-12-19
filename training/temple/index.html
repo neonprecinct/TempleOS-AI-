@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TempleOS · Training monitor</title>
+<style>
+*{box-sizing:border-box}body{background:#0c1530;color:#f4f6ff;font:16px/1.55 system-ui;margin:0}main{max-width:880px;margin:6vh auto;padding:24px}h1{font-size:clamp(26px,6vw,48px);margin:.2em 0;letter-spacing:-.04em}small,footer,dt{color:#adbcdc}b{color:#67ecd0}progress{width:100%;accent-color:#67ecd0;height:22px}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:16px}dl div,section{background:#142346;border:1px solid #2c4067;border-radius:12px;padding:18px}dd{margin:0;font:bold 25px/1.7 monospace}svg{width:100%;display:block}section{margin:22px 0}footer{font-size:14px}#state{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}p{margin:10px 0}
+</style>
+<main><small>TEMPLEOS &nbsp; / &nbsp; LOCAL TRAINING</small><h1>HolyC expert</h1>
+<p>SmolLM2 1.7B · LoRA · Radeon RX 9060 XT</p>
+<section><div id="state"><b id="phase">Connecting…</b><span id="step"></span></div>
+<progress id="bar" value="0" max="1"></progress><p id="note"></p></section>
+<dl id="metrics"></dl>
+<section><b>Training loss</b><svg viewBox="0 0 720 180" aria-label="Loss by training step"><path stroke="#415379" fill="none" d="M45 12V160H710 M45 86H710 M45 12H710"/><g fill="#adbcdc" font-size="13"><text x="0" y="21" id="hi"></text><text x="0" y="160" id="lo"></text></g><polyline id="curve" fill="none" stroke="#67ecd0" stroke-width="3"/></svg><small id="validation"></small></section>
+<footer id="stamp"></footer></main>
+<script>
+const el=id=>document.getElementById(id);
+async function refresh(){
+ try{
+ const r=await fetch('status.json',{cache:'no-store'});
+ const d=await (r.ok?r:await fetch('results.json')).json();
+ el('phase').textContent=d.phase;
+ el('step').textContent=d.total?'Step '+d.step+' / '+d.total:'';
+ el('bar').value=d.total?d.step/d.total:0;
+ el('note').textContent=d.note||'';
+ el('metrics').replaceChildren();
+ const h=d.history||[];
+ for(const [key,value] of [['Epoch',d.epoch],['Loss',h.at(-1)?.[1]?.toFixed(3)],['Peak GPU',d.memory?d.memory+' GiB':null],['Time left',d.eta==null?'Estimating':d.eta<60?d.eta+' s':Math.ceil(d.eta/60)+' min']]){
+ const box=document.createElement('div'); for(const [tag,t] of [['dt',key],['dd',value??'—']]){const n=document.createElement(tag);n.textContent=t;box.append(n)}el('metrics').append(box)}
+ if(h.length){const y=h.map(a=>a[1]),lo=Math.min(...y)-.05,hi=Math.max(...y)+.05;
+ el('hi').textContent=hi.toFixed(2);el('lo').textContent=lo.toFixed(2);
+ el('curve').setAttribute('points',h.map(([s,l])=>[45+665*s/d.total,12+148*(hi-l)/(hi-lo)].join(',')).join(' '))}
+ el('validation').textContent='Validation loss by checkpoint   '+(d.validation||[]).map(v=>v.toFixed(3)).join(' → ');
+ el('stamp').textContent='Updates every 5 seconds · Last report '+new Date(d.time*1000).toLocaleString()+(Date.now()/1000-d.time>150 && d.phase==='Training'?' · Waiting for a new report':'');
+ } catch{el('stamp').textContent='No update from server. Retrying in five seconds.'}
+}
+refresh();setInterval(refresh,5000)
+</script></html>
