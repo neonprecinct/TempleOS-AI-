@@ -1,6 +1,6 @@
 # TempleOS and HolyC expert
 
-Choose **9** in Models.HC and launch Chat.HC. Choice 8 remains available for comparison. Both load the same SmolLM2-1.7B-Instruct Q4_0 file. Only choice 9 adds [the adapter](../../ai/models/holyc-lora.gguf) and [the expert role](role.txt). The original TempleOS ISO is unchanged. The adapter depends on the specific base file.
+Choose **9** in Models.HC and launch Chat.HC. Choice 8 remains available for comparison. Both use the same SmolLM2-1.7B-Instruct Q4_0 file. The GitHub Pages demo downloads it from Hugging Face when needed. Only choice 9 adds [the adapter](../../ai/models/holyc-lora.gguf) and [the expert role](role.txt). The original TempleOS ISO is unchanged. The adapter depends on the specific base file.
 
 ## What went into the model
 
@@ -25,7 +25,7 @@ python training/temple/make_data.py "$work"
 python -u training/temple/tune.py "$work"
 ```
 
-With the project server running, [monitor progress](http://127.0.0.1:8197/training/temple/). It reports the last ten batches' moving average, peak allocated GPU memory, validation loss and approximate time remaining. Use the server port printed by ./start. A run writes status.json and keeps earlier artifacts in the work folder. To compare checkpoints and test the deployed version in Chrome with Playwright installed, run
+With the project server running, [monitor progress](index.html). It reports the last ten batches' moving average, peak allocated GPU memory, validation loss and approximate time remaining. Use the server port printed by ./start. A run writes status.json and keeps earlier artifacts in the work folder. To compare checkpoints and test the deployed version in Chrome with Playwright installed, run
 
 ```sh
 export VULKAN=1 CHROME=/usr/bin/google-chrome REQUIRE_GPU=1

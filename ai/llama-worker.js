@@ -15,10 +15,10 @@ async function fetchRole() {
 }
 async function load({opt,file,cpu}) {
   if(opt===7 || opt===8 || opt===9) {
-    const name=opt===7?'tinyllama-1.1b-chat-v1.0.Q3_K_S.gguf':'SmolLM2-1.7B-Instruct-Q4_0.gguf';
-    const response=await fetch(new URL('../local-models/'+name,import.meta.url));
-    if(!response.ok) throw Error('Missing local model '+name);
-    file=await response.blob();
+    const {largeModel}=await import('./large-models.js');
+    const base=await largeModel(opt,file,notice=>postMessage({notice}));
+    if(base!==file && location.hostname.endsWith('.github.io')) postMessage({hosted:base});
+    file=base;
   }
   if(opt===3) file=await (await asset('smol.gguf')).blob();
   if(opt===4) file=await (await asset('stories.safetensors')).blob();

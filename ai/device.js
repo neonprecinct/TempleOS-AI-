@@ -6,7 +6,7 @@ export function attachAI(os) {
   const regs = new Int32Array(os.memory.buffer, base, 12);
   const bytes = new Uint8Array(os.memory.buffer, base + regs.byteLength, 6 << 20);
   const profile=new Int32Array(os.memory.buffer,bytes.byteOffset+bytes.length,1);
-  let dropped, previous;
+  let dropped, previous, hosted;
   function drag(e) {if(e.dataTransfer?.types.includes('Files')) e.preventDefault();}
   function drop(e) {
     drag(e);
@@ -17,7 +17,24 @@ export function attachAI(os) {
   globalThis.addEventListener?.('drop',drop);
   let worker, start, timer, cancelling=false, active=false;
   regs[0] = 1;
+  let notice, hide;
+  function message(text) {
+    if(!globalThis.document) return;
+    clearTimeout(hide);
+    if(!notice) {
+      notice=document.createElement('div');
+      notice.setAttribute('role','status');
+      notice.style.cssText='position:fixed;bottom:5%;left:5%;max-width:85%;padding:8px 12px;background:navy;color:white;font:14px monospace;pointer-events:none;z-index:1000';
+      document.body.append(notice);
+    }
+    notice.textContent=text;
+    notice.hidden=false;
+    hide=setTimeout(()=>notice.hidden=true,12000);
+  }
   function close() {
+    clearTimeout(hide);
+    notice?.remove();
+    notice=undefined;
     clearTimeout(timer);
     if (worker) worker.terminate();
     previous?.terminate();
@@ -43,6 +60,15 @@ export function attachAI(os) {
     current.onmessage = ({data:m}) => {
       if (current !== worker) return;
       regs[10] = performance.now()-start;
+      // Blobs are shared across workers without cloning the full byte array.
+      // Keep the last verified download even when private browsing limits disk cache.
+      if (m.hosted) {
+        hosted={id:request.opt===7?7:8,file:m.hosted};
+        request.file=m.hosted;
+        return;
+      }
+      if (m.notice) return message(m.notice);
+      if (m.done && notice) notice.hidden=true;
       if (m.retry && !cpu) {
         // Keep the previously active model until the CPU retry succeeds.
         clearTimeout(timer);
@@ -52,7 +78,11 @@ export function attachAI(os) {
       }
       if (m.error) {
         active=false;
-        if (m.fatal) fail(m.error);
+        if (m.fatal) {
+          fail(m.error);
+          if(request.op===11 && request.opt>=7)
+            message('Model unavailable. Drop the matching GGUF file here and select the model again.');
+        }
         else { clearTimeout(timer); regs[11] = m.error; regs[0] = -1; }
         return;
       }
@@ -108,6 +138,7 @@ export function attachAI(os) {
       else if (op === 11) {
         if(opt===5 && !dropped) {regs[11]=8; regs[0]=-1; return;}
         if(opt===5) request.file=dropped;
+        if(opt>=7) request.file=hosted?.id===(opt===7?7:8)?hosted.file:dropped;
         if(opt===6) {request.opt=1; request.seed=1;}
         if(request.opt>=3) {previous=worker; worker=undefined;}
         else close();
@@ -119,6 +150,6 @@ export function attachAI(os) {
   }
   return {poll(){gpu.poll();poll()},close(){globalThis.removeEventListener?.('dragover',drag);
     globalThis.removeEventListener?.('drop',drop);
-    dropped=null;
+    hosted=dropped=null;
     gpu.close();close()}};
 }

@@ -2,13 +2,19 @@
 
 Chat with a pretrained model or train a small character transformer from HolyC. This independent project starts from [TemplsOSWASM build 141](https://github.com/neonprecinct/TemplsOSWASM/tree/e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13). The browser supplies local compute through a worker. The keyboard, prompts, scrolling output and model selection run inside TempleOS.
 
-## First run
+## Run in your browser
+
+[Launch TempleOS AI on GitHub Pages](https://neonprecinct.github.io/TempleOS-AI-/). Choose **Launch TempleOS**. At the prompt, type `#include "::/Models.HC";`, choose **9** and wait for the download. Then enter `#include "::/Chat.HC";`. To try the bundled 92 MB model instead, skip the model menu and open Chat.HC directly.
+
+On GitHub Pages, choices **8** and **9** share a 994 MB SmolLM2 download. Choice **7** downloads 500 MB of TinyLlama weights. The browser contacts Hugging Face only when you select a large model without a matching local copy. It verifies the file and tries to cache it. Inference and chat history stay in the browser. If downloading fails, drop the matching GGUF from [the pinned files](AI.md#local-models-and-webgpu-measurements) onto the running desktop and choose the same menu number again. Use a desktop browser with enough free memory for the model and its working buffers.
+
+## Run locally
 
 Run `./start` here with Python 3. Open the printed loopback URL, normally http://127.0.0.1:8197/, in a recent Chromium browser. Choose **Launch TempleOS**. The prebuilt Wasm, disk and neural library are included. No package installation, account or AI service is needed. Use a fresh session. This release changes the base disk, so disk deltas from build 141 and the first 1M build require their original runtime.
 
 **To chat with the [TempleOS and HolyC expert](training/temple/README.md)**, start a fresh desktop, run `#include "::/Models.HC";`, choose **9**, then run `#include "::/Chat.HC";`. Ask “How do I list files?” or “Give me a little game idea.” The model uses the same local 994 MB file as choice 8 plus a trained adapter. Check generated code against the manual before running it.
 
-**To run the original 994 MB model on Linux**, use `./start --gpu` to open Chrome with Vulkan in a separate persistent profile. Its browser saves are separate from your regular profile. Choose **Launch TempleOS**, enter `#include "::/Models.HC";`, choose **8**, then enter `#include "::/Chat.HC";`. Check for **WebGPU** above the prompt. If the two optional files are missing from `local-models/`, run `./fetch-models` once before starting. It verifies the downloads and needs about 1.5 GB of free space. Choices 7–9 require the local server and are excluded from the offline startup cache.
+**To run the original 994 MB model on Linux**, use `./start --gpu` to open Chrome with Vulkan in a separate persistent profile. Its browser saves are separate from your regular profile. Choose **Launch TempleOS**, enter `#include "::/Models.HC";`, choose **8**, then enter `#include "::/Chat.HC";`. Check for **WebGPU** above the prompt. If the two optional files are missing from `local-models/`, run `./fetch-models` once before starting. It verifies the downloads and needs about 1.5 GB of free space. Choices 7–9 are excluded from the offline startup cache.
 
 **To chat immediately**, enter `#include "::/Chat.HC";` at the TempleOS prompt and type `Hello`. A fresh session loads SmolLM2-135M-Instruct locally. Chat reuses an active model. Press lowercase `q` during generation to stop. Use `/set` to adjust sampling and `/quit` to return to the shell.
 
@@ -18,8 +24,8 @@ Run `./start` here with Python 3. Open the printed loopback URL, normally http:/
 |---|---|---|
 | 3 | SmolLM2-135M-Instruct, 92 MB quantized GGUF | Short conversations with recent history |
 | 4 | TinyStories-260K, 1.05 MB Safetensors | Complete a story starting with “Once upon a time” |
-| 7 | TinyLlama 1.1B Chat Q3_K_S, 500 MB | Optional local chat model |
-| 8 | SmolLM2 1.7B Instruct Q4_0, 994 MB | Recommended larger local chat model |
+| 7 | TinyLlama 1.1B Chat Q3_K_S, 500 MB | Optional chat model |
+| 8 | SmolLM2 1.7B Instruct Q4_0, 994 MB | Original larger chat model |
 | 9 | TempleOS and HolyC expert | SmolLM2 1.7B with a local 8.25 MiB LoRA adapter |
 | 5 | Local model dropped onto the TempleOS screen | Compatible single-file Llama GGUF or one of the two supported Safetensors layouts |
 | 1 or 2 | TempleGPT 1M or 10M | Train from random weights |
