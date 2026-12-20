@@ -4,7 +4,7 @@ Run `./start` from the extracted folder with Python 3 and open the printed addre
 
 ## Start here
 
-Choose **Launch TempleOS** for a fresh desktop. Enter `6*7;` and press Enter, or select **Guided tour** before launching. To keep your work, save your documents in TempleOS, then choose **Session → Sync & end session**.
+Use the **TempleOS desktop** link in the homepage footer or go directly to [the launcher](launcher.html). Choose **Launch TempleOS** for a fresh desktop. Enter `6*7;` and press Enter, or select **Guided tour** before launching. To keep your work, save your documents in TempleOS, then choose **Session → Sync & end session**.
 
 **Full screen** fills the tab and hides the toolbar. Tap **Esc** to exit a guest program. Hold it for about 1.2 seconds or select **Menu** to bring the toolbar back. To hide browser bars as well, press **F11** on desktop Chrome or Firefox. Press **F11** again to restore the window.
 

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/ai-guest.cjs && node tests/native/demo.mjs && node tests/pretrained-retry.mjs && node tests/native/assets.mjs && NATIVE=1 node tests/gpu-upgrade.cjs",
+    "test": "node tests/ai-guest.cjs && node tests/native/demo.mjs && node tests/pretrained-retry.mjs && node tests/native/assets.mjs && MENU=1 node tests/gpu-upgrade.cjs && NATIVE=1 node tests/gpu-upgrade.cjs",
     "test:chat": "node tests/ai-launch.cjs && node tests/native/browser.mjs && node tests/native/offline.mjs",
     "test:models": "node tests/native/switch.mjs && node tests/native/mixed.mjs && node tests/native/desktop.mjs",
     "test:gpu": "node tests/native/probe.mjs software && node tests/native/probe.mjs loss && SOFTWARE_GPU=1 node tests/gpu-browser.cjs"

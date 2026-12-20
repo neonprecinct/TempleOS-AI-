@@ -1,6 +1,6 @@
 # TempleOS and HolyC expert
 
-Choose **9** in Models.HC and launch Chat.HC. Choice 8 remains available for comparison. Both use the same SmolLM2-1.7B-Instruct Q4_0 file. The GitHub Pages demo downloads it from Hugging Face when needed. Only choice 9 adds [the adapter](../../ai/models/holyc-lora.gguf) and [the expert role](role.txt). The original TempleOS ISO is unchanged. The adapter depends on the specific base file.
+The experimental adapter is no longer listed in the desktop model picker. The compatibility tests below compare it with the base model. Both use the same SmolLM2-1.7B-Instruct Q4_0 file. The GitHub Pages demo downloads it from Hugging Face when needed. Only the experimental profile adds [the adapter](../../ai/models/holyc-lora.gguf) and [the expert role](role.txt). The original TempleOS ISO is unchanged. The adapter depends on the specific base file.
 
 ## What went into the model
 

@@ -25,6 +25,7 @@ const assert=require('node:assert/strict');
       };
     });
     await page.goto(process.env.URL || 'http://127.0.0.1:48197/');
+    await page.click('#desktop');
     await page.click('#launch');
     await page.waitForFunction(()=>document.title==='TempleOS · Live CD');
     const frame=page.frames().find(f=>f.url().includes('desktop.html'));
@@ -42,8 +43,7 @@ const assert=require('node:assert/strict');
     };
     await wait(()=>regs[0]===1);
     if(process.env.EXPERT) {
-      await send('#include "::/Models.HC";');
-      await send('9');await send('0');
+      await send('AIRequest(11,0,0,0,9);');
       await wait(()=>regs[1]===11 && (regs[0]===-1 || (regs[0]===5 && !waiting())));
       assert.equal(await frame.evaluate(()=>regs[7]),1711376384);
       if(process.env.REQUIRE_GPU) assert.equal(await frame.evaluate(()=>regs[6]),2);

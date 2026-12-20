@@ -9,6 +9,7 @@ try{
   const page=await context.newPage();
   page.on('pageerror',e=>console.log(e.message));
   await page.goto(root);
+  await page.click('#desktop');
   await page.click('#launch');
   await page.waitForSelector('#wait[hidden]',{state:'attached'});
   const frame=page.frames().find(f=>f.url().includes('desktop.html'));

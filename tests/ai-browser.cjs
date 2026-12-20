@@ -26,6 +26,7 @@ const assert=require('node:assert/strict');
       };
     });
     await page.goto(process.env.URL || 'http://127.0.0.1:48197/');
+    await page.click('#desktop');
     await page.click('#launch');
     await page.waitForFunction(()=>document.title==='TempleOS · Live CD');
     const frame=page.frames().find(f=>f.url().includes('desktop.html'));
@@ -48,9 +49,7 @@ const assert=require('node:assert/strict');
     }));
     await send('6*7;');
     if(large) {
-      await send('#include "::/Models.HC";');
-      await send('2');
-      await send(process.env.CPU?'1':'0');
+      await send(process.env.CPU?'AIRequest(11,0,0,1,2);':'AIRequest(11,0,0,0,2);');
       await wait(()=>regs[1]===11 && !waiting() && (regs[0]===5 || regs[0]===-1));
       assert.equal(await frame.evaluate(()=>regs[7]),params);
     } else if(process.env.CPU) {
@@ -71,9 +70,7 @@ const assert=require('node:assert/strict');
     await send('AIRequest(16);');
     await wait(()=>regs[1]===16 && regs[0]===5);
     if(large) {
-      await send('#include "::/Models.HC";');
-      await send('2');
-      await send(process.env.CPU?'1':'0');
+      await send(process.env.CPU?'AIRequest(11,0,0,1,2);':'AIRequest(11,0,0,0,2);');
       await wait(()=>regs[1]===11 && !waiting() && (regs[0]===5 || regs[0]===-1));
       assert.equal(await frame.evaluate(()=>regs[7]),params);
     } else {

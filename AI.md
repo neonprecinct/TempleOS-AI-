@@ -46,7 +46,7 @@ The library estimate of 999,424 omits RMS scales. v1 files encode this fixed lay
 
 ## TempleGPT-10M and checkpoint v2
 
-Models.HC exposes both profiles. The second uses width 256, 13 layers, eight heads, 1024 feedforward units and the same tokenizer, 256-token context and tied embeddings. The same parameter calculation gives 10,263,296. The loader requires a matching active profile. Errors leave an existing model intact when validation fails.
+The training profiles remain available to existing HolyC programs outside the desktop model picker. The second uses width 256, 13 layers, eight heads, 1024 feedforward units and the same tokenizer, 256-token context and tied embeddings. The same parameter calculation gives 10,263,296. The loader requires a matching active profile. Errors leave an existing model intact when validation fails.
 
 For this profile, [checkpoints.js](ai/checkpoints.js) writes one float32 tensor per IndexedDB transaction to the local TempleGPT-checkpoints database. A tensor key uses the SHA-256 digest of its bytes, so repeated identical saves reuse blocks. After all writes complete, a manifest records the ordered tensor digests. The guest file has eight little-endian uint32 fields (magic, version 2, parameters, step, layer count, width, heads, context), the 32-byte manifest digest and a SHA-256 checksum over the preceding 64 bytes. The model family, feedforward multiplier, tokenizer and tensor order are fixed by version.
 
@@ -64,6 +64,6 @@ The original ISO is unchanged. The sample is original demonstration text. The br
 - The bundled [SmolLM2 135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) uses [bartowski’s Q4_0 GGUF](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf). See [Apache license](ai/models/apache.LICENSE).
 - [TinyStories 260K](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K) uses the tensors and tokenizer prepared by [package-tiny.py](training/package-tiny.py). See [license](ai/models/karpathy.LICENSE).
 - [fetch-models](fetch-models) lists exact revisions and SHA-256 sums for the optional SmolLM2, Qwen and TinyLlama files. [pack.py](native/pack.py) and [legacy.py](native/legacy.py) derive dictionaries, tensor maps and integrity records. The browser only accepts supported layouts. The Q3_K conversion uses the [GGML block format](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-quants.c). Repacking some tensors to signed 8-bit blocks can change rounding.
-- The [expert adapter](training/temple/README.md) uses the same 1.7B file as choice 8. The loader copies verified float16 data as float32. HolyC applies both rank-eight matrix products at four projections per layer.
+- The [expert adapter](training/temple/README.md) uses the same 1.7B file as choice 8 and is kept outside the model picker. The loader copies verified float16 data as float32. HolyC applies both rank-eight matrix products at four projections per layer.
 
 These integrity checks catch wrong or damaged files. The browser, delivered code and runtime still need to be trusted. A saved web chat is plain text. Training quality and factual correctness are separate from runtime tests.

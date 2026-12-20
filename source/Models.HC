@@ -7,18 +7,18 @@ U0 Models()
     return;
   }
   "HolyC inference\n";
-  "1  New TempleGPT 1M\n";
-  "2  New TempleGPT 10M\n";
   "3  SmolLM2 135M Q4 chat\n";
   "4  TinyStories 260K completion\n";
   "5  Dropped supported weights\n";
-  "6  TempleGPT 1M demo\n";
   "7  TinyLlama 1.1B Q3\n";
   "8  SmolLM2 1.7B Q4\n";
-  "9  TempleOS and HolyC expert (1.7B)\n";
   "10 SmolLM2 360M\n";
   "11 Qwen2.5 Coder 0.5B\n";
-  size=GetI64("Model [3]: ",3,1,11);
+  size=GetI64("Model [3]: ",3,3,11);
+  if (size==6 || size==9) {
+    "Choose a listed model.\n";
+    return;
+  }
   if (AIParams()) {
     if (!GetI64("Replace active model? 1=yes: ",0,0,1)) return;
   }

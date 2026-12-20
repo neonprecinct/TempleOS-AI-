@@ -19,7 +19,7 @@ nav{display:flex;flex-wrap:wrap;gap:1.5em}a{color:#183695}
 <p>The first build uses <code>Compiler.PRJ</code> on a disposable drive. The test disconnects the original compiler and runs two more builds. All three generations must reproduce the multiplication and factorial examples. The last two builds must match byte for byte.</p>
 <p>The third compiler runs 11 more programs with 779 expected outcomes. The browser still supplies the WebAssembly runtime and guest services.</p>
 <pre aria-live="polite">Building the first compiler from the mounted project…</pre>
-<nav><a href="./">Open the desktop</a><a href="compiler.html">Check individual procedures</a><a id="report" hidden download="project-cycle.json">Save project evidence</a></nav>
+<nav><a href="launcher.html">Open the desktop</a><a href="compiler.html">Check individual procedures</a><a id="report" hidden download="project-cycle.json">Save project evidence</a></nav>
 <script type="module">
 const panel=document.querySelector("pre"), link=document.querySelector("#report");
 let worker;

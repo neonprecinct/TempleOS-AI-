@@ -1,14 +1,14 @@
 # TempleOS AI
 
-[Open web chat](https://neonprecinct.github.io/TempleOS-AI-/chat/index.html) · [Launch TempleOS](https://neonprecinct.github.io/TempleOS-AI-/) · [Read the HolyC inference code](native/TempleChat.HC)
+[Open web chat](https://neonprecinct.github.io/TempleOS-AI-/chat/index.html) · [Landing page](https://neonprecinct.github.io/TempleOS-AI-/) · [Desktop launcher](https://neonprecinct.github.io/TempleOS-AI-/launcher.html) · [Read the HolyC inference code](native/TempleChat.HC)
 
 Ask a question in TempleChat or type it at the TempleOS desktop. Both use the same inference program. The browser boots the [TempleOS V5.03 Wasm port](https://github.com/neonprecinct/TemplsOSWASM/tree/e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13), mounts a RedSea volume and starts the TempleOS compiler. HolyC turns your text into tokens, runs the transformer, chooses each next token and decodes the reply.
 
 ## Try it
 
-**Web chat** starts with SmolLM2 135M. Try “What is the capital of France?” and a follow-up. Switch models with the button above the conversation. Open **Runtime details → View RedSea source** to inspect the HolyC and shader read from the running guest. Choose **CPU only** there to keep all matrix operations on the TempleOS CPU.
+Select **Open web chat** on the homepage. The homepage itself does not load a disk or any weights. Chat starts with SmolLM2 135M. Try “What is the capital of France?” and a follow-up. Switch models with the button above the conversation. Open **Runtime details → View RedSea source** to inspect the HolyC and shader read from the running guest. Choose **CPU only** there to keep all matrix operations on the TempleOS CPU.
 
-**Desktop chat** boots a fresh Live CD and opens the HolyC prompt for chat. Enter a question at `You>`. Press `q` during generation to stop, use `/set` for generation settings or `/quit` to return to the shell. To change models, choose **Models → Open model menu** on the launcher or run the following line inside TempleOS.
+For the full desktop, follow **TempleOS desktop** in the footer. Boot a Live CD or open a saved disk. You can skip model selection and launch Chat.HC directly for the bundled model. To select another profile manually, run this line at the TempleOS prompt.
 
 ```c
 #include "::/Models.HC";
@@ -20,16 +20,16 @@ Choose a number, confirm replacement if asked and enter **0** for automatic acce
 #include "::/Chat.HC";
 ```
 
+Enter a question at `You>`. Press `q` during generation to stop, use `/set` for generation settings or `/quit` to return to the shell.
+
 | Desktop number | Model | Weight source | Web chat |
 | --- | --- | --- | --- |
 | 3 | SmolLM2 135M Instruct | Bundled, 92 MB | Yes |
 | 10 | SmolLM2 360M Instruct | 386 MB | Yes |
 | 11 | Qwen2.5 Coder 0.5B Instruct | 531 MB | Yes |
 | 8 | SmolLM2 1.7B Instruct | 994 MB | Yes |
-| 9 | [TempleOS and HolyC expert](training/temple/README.md) | Same 1.7B file plus bundled adapter | Desktop only |
 | 7 | TinyLlama 1.1B Chat | 500 MB | Desktop only |
 | 4 | TinyStories 260K completion | Bundled | Desktop only |
-| 1, 2, 6 | TempleGPT 1M, 10M and trained 1M demo | Local training or bundled checkpoint | Desktop only |
 
 Choice 5 takes a supported GGUF or the TinyStories Safetensors file dropped onto the desktop. TempleChat also has **Open local GGUF**. Files must match the supported layouts and checksums. A matching filename alone is insufficient.
 
@@ -47,11 +47,9 @@ Run `./start` with Python 3 and open the printed address, normally [127.0.0.1:81
 
 For a saved offline startup, open a desktop, press **Shift+F2**, expand **Offline startup** and save. Open the offline copy from that panel. Save it again after upgrading. This copies the application and bundled weights. Optional weights require a cached copy or a local file.
 
-## Train TempleGPT
+## Existing training sessions
 
-On a fresh desktop run `#include "::/Train.HC";`. Press Enter four times for the sample corpus and defaults. Save as `Demo.AI`, then start Chat.HC. To reload, select the same TempleGPT size first, open Chat.HC and use `/load`. A few training steps demonstrate the pipeline and will usually produce repetitive output. For the bundled example choose model 6 and type `Hello` or `What is HolyC?`.
-
-The optional training worker uses the existing browser training library. Its output for inference is a snapshot of float32 parameters. The [small-model HolyC routines](native/Small.HC) produce the reply. A 1M checkpoint is self-contained. A 10M checkpoint is a reference to tensors in IndexedDB and needs the original browser storage. Use **Session → Sync & end session** to save changes to the desktop disk.
+The desktop model picker lists pretrained chat and completion models. TempleGPT and the experimental expert adapter are kept for compatibility with existing code and checkpoints. The optional trainer exports float32 parameters to the [small-model HolyC routines](native/Small.HC). A 1M checkpoint is self-contained. A 10M checkpoint refers to tensors in IndexedDB and needs the original browser storage. Use **Session → Sync & end session** to save changes to the desktop disk.
 
 ## Build and verify
 

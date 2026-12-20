@@ -21,7 +21,7 @@ U0 Chat()
     }
     if (!StrCmp(s,"/load")) {
       Free(s);
-      if (AIRequest(18)>=3) { "Use Models.HC\n"; continue; }
+      if (AIRequest(18)>=3) { "Load a checkpoint in a training session.\n"; continue; }
       s=GetStr("Model file: ");
       n=AILoadModel(s);
       AIWait();

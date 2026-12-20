@@ -26,6 +26,7 @@ const assert=require('node:assert/strict');
       };
     });
     await page.goto(process.env.URL || 'http://127.0.0.1:48197/');
+    await page.click('#desktop');
     await page.click('#launch');
     await page.waitForFunction(()=>document.title==='TempleOS · Live CD');
     const frame=page.frames().find(f=>f.url().includes('desktop.html'));

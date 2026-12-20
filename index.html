@@ -1,130 +1,91 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111235">
-<title>TempleOS · Launch</title>
-<meta name="description" content="Run TempleOS AI in your browser. Chat with SmolLM2 or Qwen in TempleChat or at the HolyC prompt, explore models and boot the TempleOS 5.03 desktop in WebAssembly.">
-<meta property="og:title" content="TempleOS AI">
-<meta property="og:description" content="Chat in your browser or from the TempleOS desktop. HolyC runs the model on your computer.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath fill='%23171a48' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23ffd879' d='M13 3h6v7h8v5h-8v14h-6V15H5v-5h8z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="launch.css">
-<script type="module" src="launch.js"></script>
-<script>
-  addEventListener("DOMContentLoaded", () => {
-    const loading = document.getElementById("loading");
-    if (!loading || loading.hidden) return;
-    loading.textContent = location.protocol === "file:" ?
-      "Run ./start in the extracted folder and open the printed HTTP address." :
-      "Launcher unavailable. Check the local server and reload the page.";
-  });
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#e6f3ff">
+  <title>TempleOS AI · Chat with TempleOS</title>
+  <meta name="description" content="Run a language model locally inside TempleOS in your browser. Chat with SmolLM2 and Qwen using HolyC and WebAssembly.">
+  <meta property="og:title" content="TempleOS AI">
+  <meta property="og:description" content="Chat with AI running in HolyC inside the TempleOS WebAssembly port.">
+  <link rel="icon" href="chat/mark.svg">
+  <link rel="preload" as="font" href="chat/jersey-10-latin-400-normal.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="landing.css">
+  <script defer src="island.js"></script>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas>
-<main id="landing">
-  <form id="options">
-    <header>
-      <h1><span class="sr">TempleOS AI</span><canvas id="wordmark" aria-hidden="true"></canvas></h1>
-      <div class="version">V5.03 <i></i> WebAssembly</div>
-      <section id="quick" aria-label="Chat with TempleOS">
-        <h2>Chat with TempleOS</h2>
-        <p>Choose a model in TempleChat or type at the desktop prompt. HolyC runs inference inside TempleOS.</p>
-        <a id="webChat" href="chat/index.html"><i data-icon="chat"></i>Open web chat</a>
-        <div class="shortcut">
-          <button type="button" id="chat" class="primary" disabled><i data-icon="play"></i>Desktop chat</button>
-          <button type="button" id="models" disabled><i data-icon="models"></i>Models</button>
+  <main>
+    <section class="sky" aria-labelledby="title">
+      <canvas id="island" aria-hidden="true"></canvas>
+      <div class="wrap">
+        <header>
+          <a class="brand" href="./"><img src="chat/mark.svg" alt="" width="34" height="34">TempleOS <span>AI</span></a>
+          <nav aria-label="Main">
+            <a href="#how">How it works</a>
+            <a href="#faq">FAQ</a>
+            <a class="github" href="https://github.com/neonprecinct/TempleOS-AI-">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .75a11.5 11.5 0 0 0-3.64 22.41c.57.1.78-.25.78-.55v-2.22c-3.2.7-3.87-1.36-3.87-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.75 2.69 1.25 3.34.95.11-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.42.36.79 1.06.79 2.14v3.23c0 .31.21.66.79.55A11.5 11.5 0 0 0 12 .75Z"/></svg>
+              GitHub
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+            </a>
+          </nav>
+        </header>
+        <div class="intro">
+          <h1 id="title">Chat with <span>TempleOS</span></h1>
+          <p>Run AI locally in your browser. Every reply is generated in HolyC inside TempleOS.</p>
+          <a id="webChat" class="action" href="chat/index.html">Open web chat
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </a>
+          <div class="info">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            92 MB default model
+          </div>
         </div>
-        <p class="caption">SmolLM2 135M included · 92 MB</p>
-        <p id="quickMessage" role="alert" hidden></p>
-      </section>
-    </header>
-    <section class="panel" id="desktopOptions" aria-label="Desktop launcher">
-    <section id="library" aria-label="Sessions">
-      <div class="row">
-        <label class="caption" for="sessionList">Sessions</label>
-        <div class="commands">
-          <button type="button" id="backupSession" title="Download a copy of the saved disk and its session name" hidden disabled><i data-icon="download"></i>Back up</button>
-          <button type="button" id="restoreSession" title="Open a .tsession backup as a separate browser disk"><i data-icon="open"></i>Restore backup</button>
-        </div>
-      </div>
-      <select id="sessionList" aria-label="Saved sessions"><option value="">New session</option></select>
-      <div id="sessionEdit" class="row">
-        <label for="sessionName">Name</label>
-        <input id="sessionName" aria-label="Session name" placeholder="Optional session name" type="text" autocomplete="off" maxlength="96" spellcheck="false">
-        <button type="button" id="renameSession" hidden>Save name</button>
       </div>
     </section>
-    <fieldset>
-      <legend>Boot from</legend>
-      <div class="devices">
-        <label><input type="radio" name="source" value="live" checked><span><i data-icon="cd"></i>Live CD</span></label>
-        <label><input type="radio" name="source" value="browser"><span><i data-icon="disk"></i>Browser disk</span></label>
-        <label><input type="radio" name="source" value="file"><span><i data-icon="folder"></i>Local disk</span></label>
+
+    <section class="wrap details" id="how" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works</h2>
+      <div class="steps">
+        <section>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 4h28v2h2v18h-2v2H18v2h6v2H8v-2h6v-2H2v-2H0V6h2zm1 3v16h26V7z" fill-rule="evenodd"/><path d="M7 10h3v2h2v2h2v2h-2v2h-2v2H7v-3h2v-4H7zm9 7h8v3h-8z"/></svg>
+          <h3>TempleOS boots in a tab</h3>
+          <p>Your browser starts the WebAssembly port of Terry A. Davis’s operating system and mounts its RedSea disk.</p>
+        </section>
+        <section>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 6h12v2h6V6h12v20H19v2h-6v-2H1zm3 3v14h9v2h2V11h-2V9zm24 0h-9v2h-2v14h2v-2h9z" fill-rule="evenodd"/><path d="M6 12h6v2H6zm0 5h6v2H6zm14-5h6v2h-6zm0 5h6v2h-6z"/></svg>
+          <h3>HolyC runs the model</h3>
+          <p>TempleOS compiles the <a href="https://github.com/neonprecinct/TempleOS-AI-/blob/main/native/TempleChat.HC">inference code</a> from disk. It reads your prompt and generates the answer one token at a time.</p>
+        </section>
+        <section>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 1h12v3H10zm-3 3h3v9h12V4h3v9h4v15h-2v2H5v-2H3V13h4zm7 14v4h1v4h2v-4h1v-4z" fill-rule="evenodd"/></svg>
+          <h3>Chats stay on your device</h3>
+          <p>Once the model loads, you can keep chatting offline. Turn history off in Settings to keep conversations temporary.</p>
+        </section>
       </div>
-    </fieldset>
-    <p id="sourceHint" class="note">Start fresh. Choose Session → Sync now to save your work.</p>
-    <div id="browser" class="source stack" hidden>
-      <div class="row"><span id="stored">Checking this browser…</span><button class="text" type="button" id="manage">Manage</button></div>
-    </div>
-    <div id="file" class="source stack" hidden>
-      <div class="row"><button id="pick" type="button">Open .tvol file</button><button id="folder" type="button">Choose folder</button></div>
-      <button type="button" id="recent" hidden></button>
-      <select id="files" aria-label="Disk in selected folder" hidden></select>
-      <div id="fileHint" class="note">Choose a RedSea disk from this web port.</div>
-    </div>
-    <p id="trust" class="note" hidden>Only open trusted disks. Their startup code runs at launch.</p>
-    <div id="startup" class="source">
-      <label for="entry">Start at</label>
-      <select id="entry"><option value="nn">Desktop</option><option value="ny">Guided tour</option><option value="">Original prompts</option></select>
-    </div>
-    <fieldset class="display">
-      <legend>Display</legend>
-      <div class="modes">
-        <label><input type="radio" name="mode" value="original" checked><span><i class="radio"></i>Original <small>640 × 480</small></span></label>
-        <label><input type="radio" name="mode" value="window"><span><i class="radio"></i>Fit window</span></label>
-      </div>
-    </fieldset>
-    <button id="launch" type="submit" class="primary" disabled><i data-icon="play"></i><span id="launchText">Launch TempleOS</span></button>
-    <div class="links">
-      <button id="install" type="button"><i data-icon="install"></i>Install to disk</button>
-      <b id="linkRule"></b>
-      <button id="guide" type="button"><i data-icon="help"></i>Quick guide</button>
-    </div>
-    <p id="message" role="alert" hidden></p>
-    <p id="loading" class="note">Loading controls…</p>
-    <noscript>This launcher needs JavaScript. Use the included start script.</noscript>
     </section>
-  </form>
-  <footer>TempleOS by Terry A. Davis <span>·</span> <a href="https://github.com/neonprecinct/TempleOS-AI-">GitHub ↗</a></footer>
-</main>
-<section id="session" hidden aria-label="Running TempleOS">
-  <nav id="tools" aria-label="Session controls">
-    <button id="home" title="Sync or end session" aria-label="Session"><i data-icon="home"></i><span>Session</span></button>
-    <span id="name"></span>
-    <button id="keys" title="TempleOS function keys" aria-label="Keys"><i data-icon="keys"></i><span>Keys</span></button>
-    <button id="disks" title="Disk controls" aria-label="Disk controls"><i data-icon="disk"></i><span>Disks</span></button>
-    <button id="screen"><i data-icon="screen"></i><span id="resolution">640 × 480</span></button>
-    <button id="escape" title="Send Escape to TempleOS (Ctrl + [)" hidden>Esc</button>
-    <button id="expand" title="Full screen" aria-label="Full screen" aria-pressed="false"><i data-icon="expand"></i><span>Full screen</span><kbd id="fullKey">F11</kbd></button>
-    <button id="fill" title="Hide toolbar (Alt + Shift + O)" aria-label="Hide toolbar" aria-pressed="false"><i data-icon="up"></i></button>
-  </nav>
-  <div id="peek" hidden>
-    <button id="floatingEsc" title="Send Escape to TempleOS (Ctrl + [)" aria-label="Send Escape" hidden>Esc</button>
-    <button id="reveal" title="Show toolbar (Alt + Shift + O)" aria-label="Show toolbar" hidden><i data-icon="down"></i>Menu</button>
-  </div>
-  <div id="viewport"></div>
-  <div id="toast" role="status" hidden></div>
-</section>
-<div id="wait" hidden role="status"><div class="panel"><i data-icon="cd"></i><strong>Starting TempleOS…</strong><div class="meter"></div><button id="stop">Cancel</button></div></div>
-<dialog id="controls" class="panel" aria-labelledby="heading">
-  <div class="row heading"><h2 id="heading"></h2><button id="close" aria-label="Close"><i data-icon="x"></i></button></div>
-  <div id="content"></div>
-  <p id="info" role="status" hidden></p>
-</dialog>
-<input id="sessionImport" type="file" accept=".tsession" hidden>
-<input id="oneFile" type="file" accept=".tvol" hidden>
-<input id="directory" type="file" webkitdirectory multiple hidden>
+    <section class="wrap questions" id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">FAQ</h2>
+      <div>
+        <details><summary>What downloads when I open chat?</summary>
+          <p>The first visit loads the TempleOS runtime, the RedSea disk and the 92 MB SmolLM2 135M model. Larger models download from Hugging Face only when you choose them. You can also open a matching local GGUF file.</p>
+        </details>
+        <details><summary>Do I need a GPU?</summary>
+          <p>No. The chat runs on your CPU. On compatible devices, TempleOS can use WebGPU for the final matrix multiplication. Open Runtime details in chat to check which path is active.</p>
+        </details>
+        <details><summary>Where is my chat history stored?</summary>
+          <p>Saved conversations are plain text in this browser profile. Use Settings in chat to disable history or delete conversations. Export any chats you want to keep before clearing site data.</p>
+        </details>
+        <details><summary>Can I still use the TempleOS desktop?</summary>
+          <p>Yes. The <a href="launcher.html">desktop launcher</a> lets you boot a Live CD, restore a backup or resume a saved session.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>TempleOS by Terry A. Davis</span>
+    <a id="desktop" href="launcher.html">TempleOS desktop</a>
+    <a href="chat/index.html">Open web chat ↗</a>
+  </footer>
 </body>
 </html>

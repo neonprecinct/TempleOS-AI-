@@ -19,7 +19,7 @@ CPU=1 node tests/ai-browser.cjs
 node tests/tiny-browser.cjs
 ```
 
-The first suite checks the desktop mailbox, 18 trained examples through HolyC, model replacement, mounted sources, both kernel interfaces and saved disk migration. The browser suites cover the launcher, real desktop input, offline startup, history controls, GPU projection, device loss, checkpoints and dropped files. To check the published site directly, run `node tests/pages-models.cjs`. Set `DOWNLOAD_MODELS=500` to include the remote Qwen file.
+The first suite checks the desktop mailbox, 18 trained examples through HolyC, model replacement, mounted sources, both kernel interfaces and saved disk migration. The browser suites check that the landing page delays model downloads until chat starts, then cover the desktop launcher, real desktop input, offline startup, history controls, GPU projection, device loss, checkpoints and dropped files. To check the published site directly, run `node tests/pages-models.cjs`. Set `DOWNLOAD_MODELS=500` to include the remote Qwen file.
 
 ## All model profiles
 
@@ -28,7 +28,7 @@ The first suite checks the desktop mailbox, 18 trained examples through HolyC, m
 npm run test:models
 ```
 
-The optional downloads total about 2.4 GB. The tests switch between four web profiles, retry an empty Qwen reply after a long SmolLM2 conversation and send another message offline. The desktop test runs every model through a mailbox fixture connected to the actual inference guest. The separate launcher test drives a real desktop. A generated response establishes that the pipeline ran. These are functional checks and do not rate factual accuracy.
+The optional downloads total about 2.4 GB. The tests switch between four web profiles, retry an empty Qwen reply after a long SmolLM2 conversation and send another message offline. The desktop test runs the supported and historical profiles through a mailbox fixture connected to the actual inference guest. The separate launcher test drives a real desktop. A generated response establishes that the pipeline ran. These are functional checks and do not rate factual accuracy.
 
 ## Build from source
 

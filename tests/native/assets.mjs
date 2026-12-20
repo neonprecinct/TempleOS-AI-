@@ -26,6 +26,12 @@ for(const id of ['1100','360','500','1700']){
   await assert.rejects(unpack(spec,new Blob(['GGUF']),new Uint8Array()),/Expected/);
 }
 for(const id of [1,2,4,135,360,500,1100,1700])assert.ok(files.has('chat/os/'+id+'.tcm'));
-for(const file of ['chat/engine.js','chat/guest.js','chat/index.html','ai/device.js','ai/trainer.js'])assert.ok(files.has(file));
+const picker=source('source/Models.HC');
+assert.doesNotMatch(picker,/TempleGPT|expert/i);
+for(const disk of ['volume.dat','chat/os/volume.dat']){
+  const bytes=fs.readFileSync(disk);
+  for(const file of ['Models.HC','Chat.HC','Train.HC'])assert.ok(bytes.includes(fs.readFileSync('source/'+file)),file);
+}
+for(const file of ['index.html','landing.css','island.js','launcher.html','chat/engine.js','chat/guest.js','chat/index.html','ai/device.js','ai/trainer.js'])assert.ok(files.has(file));
 assert.ok(![...files].some(file=>/llama-worker|wllama|ai\/worker\.js/.test(file)));
 console.log('PASS offline manifest, both TempleOS modules, mounted sources, model revisions and file lengths');

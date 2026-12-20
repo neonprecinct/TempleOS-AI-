@@ -4,7 +4,7 @@ U0 Train()
   U8 *s,*path;
   I64 n,epoch,rate,batch,last=0,i;
   if (!AIReady()) return;
-  if (AIRequest(18)>=3) { "Inference only. Use Models.HC 1/2.\n"; return; }
+  if (AIRequest(18)>=3) { "Inference only. Train in a fresh session.\n"; return; }
   path=GetStr("Corpus [::/Sample.TXT]: ");
   if (*path) s=FileRead(path);
   else s=FileRead("::/Sample.TXT");

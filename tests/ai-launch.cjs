@@ -1,5 +1,5 @@
 // With ./start running, run node tests/ai-launch.cjs in a fresh Chromium profile.
-// The two AI actions must work without any remote model requests.
+// Keep the landing page light. The desktop and saved sessions have a separate URL.
 const assert=require("node:assert/strict");
 const {chromium}=require("playwright-core");
 
@@ -32,19 +32,46 @@ const {chromium}=require("playwright-core");
       return page.frames().find(f=>f.url().includes("desktop.html"));
     }
     await page.goto(url);
-    for(const [width,height] of [[320,568],[390,844],[930,768],[1024,768],[1440,900]]){
-      await page.setViewportSize({width,height});
-      await page.locator("#chat:enabled").waitFor();
+    const layout=async()=>{
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      await button("Models").click();
-      await page.locator("#controls[open]").waitFor();
-      assert.ok(await page.locator("#controls").evaluate(el=>el.scrollWidth<=el.clientWidth));
-      await page.keyboard.press("Escape");
-      await page.locator("#controls").waitFor({state:"hidden"});
+      assert.equal(await page.locator('#chat,#models,#quick').count(),0);
+    };
+    const sizes=[[320,568],[390,844],[800,900],[820,760],[1024,768],[1366,720],[1440,900]];
+    for(const [width,height] of sizes){
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>document.fonts.ready);
+      await layout();
+      const cta=await page.locator("#webChat").boundingBox();
+      assert.ok(cta && cta.y+cta.height<height);
+      assert.equal(await page.locator("#webChat").getAttribute('href'),'chat/index.html');
+      assert.equal(await page.locator("#options").count(),0);
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+      if(width<=800){
+        const artwork=await page.evaluate(()=>{
+          const c=document.querySelector('#island');
+          return c.clientHeight-227*c.clientHeight/c.height;
+        });
+        const note=await page.locator('.info').boundingBox();
+        assert.ok(artwork>note.y+note.height+18);
+      }
     }
-    await page.setViewportSize({width:1360,height:840});
+    await page.screenshot({path:"tests/screens/landing.png"});
+    assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>/\.(wasm|gguf|dat|tcm)(\?|$)/.test(r.name))),false);
+    await page.click('nav a[href="#faq"]');
+    await page.locator('summary').first().click();
+    await page.locator('details[open] p').waitFor();
+    await page.click('#desktop');
+    await page.waitForSelector('#launch:enabled');
+    for(const [width,height] of sizes){
+      await page.setViewportSize({width,height});
+      await layout();
+    }
     await page.screenshot({path:"tests/screens/launcher.png"});
-    // Start with a saved disk selected. Chat must still use a fresh Live CD.
+    const send=async text=>{
+      await page.keyboard.type(text,{delay:10});
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(180);
+    };
     const save=async()=>{
       await page.click("#home");
       await button("Sync & end session").click();
@@ -57,9 +84,13 @@ const {chromium}=require("playwright-core");
     await save();
     const previous=await page.inputValue("#sessionList");
     assert.ok(previous);
-    await page.selectOption("#entry","ny");
-    await button("Desktop chat").click();
+    await page.selectOption("#sessionList","");
+    await page.fill("#sessionName","Chat");
+    await page.click("#launch");
     const chat=await ready();
+    await chat.waitForFunction(()=>regs[0]===1);
+    await chat.evaluate(()=>window.focus());
+    await send('#include "::/Chat.HC";');
     await chat.waitForFunction(()=>regs[0]===5&&regs[7]===134515008,null,{timeout:90000});
     await chat.evaluate(()=>window.focus());
     await page.keyboard.type("What is the capital of France?");
@@ -73,14 +104,15 @@ const {chromium}=require("playwright-core");
     await save();
     assert.notEqual(await page.inputValue("#sessionList"),previous);
     assert.ok(await page.locator("#sessionList").evaluate((el,id)=>[...el.options].some(o=>o.value===id),previous));
-    await button("Models").click();
-    await button("Open model menu").click();
+    await page.selectOption("#sessionList","");
+    await page.click("#launch");
     const menu=await ready();
     await menu.waitForFunction(()=>regs[0]===1);
     await menu.evaluate(()=>window.focus());
-    await page.keyboard.type("4");
-    await page.keyboard.press("Enter");
-    await page.keyboard.press("Enter");
+    await send('#include "::/Models.HC";');
+    await page.screenshot({path:'tests/screens/desktop-picker.png'});
+    await send('4');
+    await send('');
     await menu.waitForFunction(()=>regs[0]===5&&regs[1]===11&&regs[4]===4);
     assert.deepEqual(errors,[]);
     console.log("PASS AI launch layouts, saved disk separation, chat generation and model menu");

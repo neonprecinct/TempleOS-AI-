@@ -170,11 +170,12 @@ async function previousGPUBase(base,expected) {
   const pretrained=hash==="a3ce67f1e56cfb830300d37f02fc66b07a35f3ac1eb1bdd36524e9557a29eb43";
   const largeModels=hash==="437c9d815519b9154ee3f46374a9570d3e0ed96ec5ff0b1b1b961d974d73bdad";
   const beforeNative=hash==="aae31d7cf5c8cda92ee1f5684232c18c41fdd835fca988ced73c34d97616750e";
-  requireDisk(beforeNative || largeModels || pretrained || chat || fallback || hash==="af7dcd0ae615413f7cce33f872f35b402ac1efd22f974d0d676f4d45d274d541",
+  const beforeMenu=hash==="fd50abcb22fc1a1006dc1efc88c07277e8810fc045fe4710f54515959d92d5d9";
+  requireDisk(beforeMenu || beforeNative || largeModels || pretrained || chat || fallback || hash==="af7dcd0ae615413f7cce33f872f35b402ac1efd22f974d0d676f4d45d274d541",
               "Backup was made against a different volume.dat.");
   const versions=await import("./ai/previous-gpu-files.js");
   const prior=beforeNative ? [] : largeModels ? versions.largeModels : pretrained ? versions.pretrained : chat ? versions.chat : fallback ? versions.fallback : versions.default;
-  const files=new Map([...versions.beforeNative,...prior]);
+  const files=new Map(beforeMenu ? versions.beforeMenu : [...versions.beforeNative,...prior]);
   const old=new Uint8Array(base);
   const view=new DataView(old.buffer);
   const ranges=[];

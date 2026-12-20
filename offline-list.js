@@ -2,6 +2,9 @@
 globalThis.startupFiles = Object.freeze([
   "offline-list.js",
   "index.html",
+  "landing.css",
+  "island.js",
+  "launcher.html",
   "desktop.html",
   "launch.css",
   "launch.js",
