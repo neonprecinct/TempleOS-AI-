@@ -1,5 +1,5 @@
 #!/bin/sh
-# Optional local weights for Models.HC choices 7 and 8.
+# Optional local weights for Models.HC choices 7 through 11 and web chat.
 set -eu
 cd "$(dirname "$0")"
 mkdir -p local-models
@@ -22,3 +22,7 @@ fetch_model tinyllama-1.1b-chat-v1.0.Q3_K_S.gguf TheBloke/TinyLlama-1.1B-Chat-v1
     52e7645ba7c309695bec7ac98f4f005b139cf465 6d58c8fbdaa822b004d7ba473f9b9ad4d1ef7c2dd2c4cf9f9856451aa44bf0ca
 fetch_model SmolLM2-1.7B-Instruct-Q4_0.gguf bartowski/SmolLM2-1.7B-Instruct-GGUF \
     1f03464768bfcc0319fc50da8ff5fb20b6417ba2 99b866e77adee858930244229afa833dbe3372a7bf122905ea506119c6911ae8
+fetch_model SmolLM2-360M-Instruct-Q8_0.gguf bartowski/SmolLM2-360M-Instruct-GGUF \
+    7be6f65f1db715fe5dc5a4634c0d459b4eed42ec c004ac34cce45e03e4452bca472535bc371fcb0d07ae560bba2c57ce4a284b7b
+fetch_model Qwen2.5-Coder-0.5B-Instruct-Q8_0.gguf bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF \
+    69a2c192eed24297fb09a34d8ba948b8624cc3e2 f9007c4976d90b1ed5aa624de5d0f70a72afbdea887bc4dbcd48070258812558

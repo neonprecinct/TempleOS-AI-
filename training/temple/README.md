@@ -25,19 +25,17 @@ python training/temple/make_data.py "$work"
 python -u training/temple/tune.py "$work"
 ```
 
-With the project server running, [monitor progress](index.html). It reports the last ten batches' moving average, peak allocated GPU memory, validation loss and approximate time remaining. Use the server port printed by ./start. A run writes status.json and keeps earlier artifacts in the work folder. To compare checkpoints and test the deployed version in Chrome with Playwright installed, run
+With the local server running, [monitor training progress](index.html). To exercise the installed expert and the base model using the inference guest, install the browser test dependencies, run the local server on port 48197 and run the commands below.
 
-```sh
-export VULKAN=1 CHROME=/usr/bin/google-chrome REQUIRE_GPU=1
-node tests/holyc-expert.cjs base "$work"/epoch*.gguf
-node tests/holyc-expert.cjs
-EXPERT=1 node tests/tiny-browser.cjs
-```
+~~~sh
+./fetch-models
+node tests/native/desktop.mjs 8 9
+~~~
+
+The [HolyC program](../../native/TempleChat.HC) contains the role and applies the adapter itself. If you change the weights, regenerate the pinned data descriptors with native/legacy.py.
 
 ## Installed checkpoint and limits
 
 The revised training run completed 345 optimizer steps on an RX 9060 XT, using up to 6.69 GiB of allocated GPU memory. [Recorded validation loss](results.json) went from 3.141 before training to 2.461, 2.430 and 2.503 after each epoch. The installed adapter is epoch 2, step 230, with SHA-256 `1360ba26d3941bdddf3d02039688e50fa2f6acf6c176fc6e8f4e77acec0303f1`. The [Chrome console test](../../evidence/HolyC-Expert.png) used WebGPU, the original base and the selected adapter.
 
-In the comparison without extra hints, the second checkpoint gave the right file listing and Hello World syntax but misstated the display mode. The [worker](../../ai/llama-worker.js) now includes up to two short topic-specific notes from the manual in the system message. The installed version gave 640×480, 16 colors in a separate Chrome check. These development prompts were used to refine the system. They are not an independent benchmark. The model can still invent commands or give misleading explanations. Check commands before executing them, especially anything affecting disks or saved work.
-
-Model 9 has a more conversational style. For the same melody prompt, the original model gave an extended explanation of music theory and the adapter suggested trying a short pattern, changing it and listening again. The transcripts are a sample of the recordings. No voice synthesis or identity guarantee is provided.
+The results above describe the original training run. The current inference program uses the expert role and adapter without the old browser-side topic hints. Check generated syntax against the TempleOS manual before running a command.

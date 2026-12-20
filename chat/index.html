@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TempleChat · Local HolyC chat</title>
+<link rel="icon" href="./mark.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<button id="shade" aria-label="Close sidebar" hidden></button>
+<aside id="sidebar">
+  <div class="brand"><svg id="monogram" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#3158E7" d="M14 2h4v2h4v2h4v2h4v3H2V8h4V6h4V4h4zM4 13h4v11H4zm7 0h4v11h-4zm7 0h4v11h-4zm7 0h4v11h-4zM2 26h28v2h2v2H0v-2h2z"/></svg><a class="back" href="../index.html" title="Back to TempleOS AI">TempleChat</a><button class="square" data-collapse title="Close sidebar" aria-label="Close sidebar"><i data-i="panel"></i></button></div>
+  <button id="new"><i data-i="plus"></i>New chat<kbd title="Control Shift O">Ctrl ⇧ O</kbd></button>
+  <label id="find"><i data-i="search"></i><input id="search" placeholder="Search chats" aria-label="Search chats"><kbd>Ctrl K</kbd></label>
+  <h2 class="label">Chat history</h2>
+  <nav id="history" aria-label="Chat history"></nav>
+  <div class="sidebottom">
+    <button class="wide" data-runtime><i data-i="chip"></i>Runtime details<span class="status"></span></button>
+    <button class="wide" id="settings"><i data-i="settings"></i>Settings</button>
+  </div>
+</aside>
+<main>
+  <header>
+    <button class="square" id="expand" data-collapse title="Open sidebar" aria-label="Open sidebar"><i data-i="panel"></i></button>
+    <button id="model" aria-haspopup="dialog">SmolLM2 <span>135M</span><i data-i="down"></i></button>
+    <div class="spacer"></div>
+    <button id="local" data-runtime><span class="status"></span><span id="state">Starting TempleOS</span></button>
+    <button class="square" id="theme" title="Toggle theme" aria-label="Toggle theme"><i data-i="theme"></i></button>
+  </header>
+  <progress id="progress" max="1" aria-label="Loading model weights" hidden></progress>
+  <div id="thread" hidden><div id="messages" class="wrap" role="log" aria-label="Conversation"></div></div>
+  <div id="home">
+    <div id="welcome">
+      <canvas id="temple" width="288" height="118" role="img" aria-label="A pixel art temple rising above the clouds"></canvas>
+      <h1>Ask <em>TempleOS</em> anything.</h1>
+    </div>
+    <div id="dock" class="wrap">
+      <div id="notice" role="status" hidden></div>
+      <form id="composer">
+        <textarea id="prompt" aria-label="Message TempleOS" rows="1" maxlength="4096" placeholder="Message TempleOS…" autofocus></textarea>
+        <div class="tools">
+          <button class="square" id="attach" type="button" aria-label="Insert text file" title="Insert a short text file"><i data-i="clip"></i></button>
+          <input type="file" accept=".txt,.md,.hc,.js,.csv,.py,.json,text/plain" hidden id="file">
+          <button id="mode" type="button"><i data-i="tune"></i><span>Precise</span><i data-i="down"></i></button>
+          <div class="spacer"></div><small id="counter"></small>
+          <button id="send" title="Send message" aria-label="Send message" disabled><i data-i="arrow"></i></button>
+        </div>
+      </form>
+      <div id="ideas">
+        <button data-prompt="Give me three ideas for a weekend project."><i data-i="bulb"></i>Brainstorm</button>
+        <button data-prompt="Write a short story about a city in the clouds."><i data-i="pen"></i>Write a story</button>
+        <button data-prompt="Explain how a computer stores a number in binary."><i data-i="book"></i>Explain a topic</button>
+        <button data-prompt="Write a Python function that reverses a string."><i data-i="code"></i>Write code</button>
+      </div>
+    </div>
+  </div>
+  <footer><i data-i="lock"></i>Runs locally in TempleOS<span>·</span>Powered by HolyC</footer>
+</main>
+<dialog id="modal" aria-labelledby="heading"><div class="modalhead"><h2 id="heading"></h2><button id="close" class="square" title="Close" aria-label="Close"><i data-i="x"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

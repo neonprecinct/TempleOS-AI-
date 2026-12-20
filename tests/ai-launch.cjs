@@ -1,11 +1,11 @@
 // With ./start running, run node tests/ai-launch.cjs in a fresh Chromium profile.
 // The two AI actions must work without any remote model requests.
 const assert=require("node:assert/strict");
-const {chromium}=require("playwright");
+const {chromium}=require("playwright-core");
 
 (async()=>{
-  const url=process.env.URL || "http://127.0.0.1:8197/";
-  const browser=await chromium.launch({executablePath:process.env.CHROME});
+  const url=process.env.URL || "http://127.0.0.1:48197/";
+  const browser=await chromium.launch({channel:"chrome",chromiumSandbox:true,executablePath:process.env.CHROME});
   try{
     const ctx=await browser.newContext();
     const errors=[];
@@ -42,6 +42,8 @@ const {chromium}=require("playwright");
       await page.keyboard.press("Escape");
       await page.locator("#controls").waitFor({state:"hidden"});
     }
+    await page.setViewportSize({width:1360,height:840});
+    await page.screenshot({path:"tests/screens/launcher.png"});
     // Start with a saved disk selected. Chat must still use a fresh Live CD.
     const save=async()=>{
       await page.click("#home");
@@ -56,13 +58,16 @@ const {chromium}=require("playwright");
     const previous=await page.inputValue("#sessionList");
     assert.ok(previous);
     await page.selectOption("#entry","ny");
-    await button("Start chat").click();
+    await button("Desktop chat").click();
     const chat=await ready();
     await chat.waitForFunction(()=>regs[0]===5&&regs[7]===134515008,null,{timeout:90000});
     await chat.evaluate(()=>window.focus());
     await page.keyboard.type("What is the capital of France?");
     await page.keyboard.press("Enter");
     await chat.waitForFunction(()=>regs[0]===5&&regs[1]===13&&regs[8]>0,null,{timeout:90000});
+    const reply=await chat.evaluate(()=>new TextDecoder().decode(new Uint8Array(regs.buffer,regs.byteOffset+48,regs[2])));
+    console.log('Desktop answer',reply); assert.match(reply,/Paris/i);
+    await page.screenshot({path:"tests/screens/desktop-answer.png"});
     await page.keyboard.type("/quit");
     await page.keyboard.press("Enter");
     await save();
@@ -74,6 +79,7 @@ const {chromium}=require("playwright");
     await menu.waitForFunction(()=>regs[0]===1);
     await menu.evaluate(()=>window.focus());
     await page.keyboard.type("4");
+    await page.keyboard.press("Enter");
     await page.keyboard.press("Enter");
     await menu.waitForFunction(()=>regs[0]===5&&regs[1]===11&&regs[4]===4);
     assert.deepEqual(errors,[]);

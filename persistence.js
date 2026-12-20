@@ -169,10 +169,12 @@ async function previousGPUBase(base,expected) {
   const chat=hash==="4a51739f12eeb9f6753ee8d33a430050a691ddded529c9667c85aee247128a02";
   const pretrained=hash==="a3ce67f1e56cfb830300d37f02fc66b07a35f3ac1eb1bdd36524e9557a29eb43";
   const largeModels=hash==="437c9d815519b9154ee3f46374a9570d3e0ed96ec5ff0b1b1b961d974d73bdad";
-  requireDisk(largeModels || pretrained || chat || fallback || hash==="af7dcd0ae615413f7cce33f872f35b402ac1efd22f974d0d676f4d45d274d541",
+  const beforeNative=hash==="aae31d7cf5c8cda92ee1f5684232c18c41fdd835fca988ced73c34d97616750e";
+  requireDisk(beforeNative || largeModels || pretrained || chat || fallback || hash==="af7dcd0ae615413f7cce33f872f35b402ac1efd22f974d0d676f4d45d274d541",
               "Backup was made against a different volume.dat.");
   const versions=await import("./ai/previous-gpu-files.js");
-  const files=largeModels ? versions.largeModels : pretrained ? versions.pretrained : chat ? versions.chat : fallback ? versions.fallback : versions.default;
+  const prior=beforeNative ? [] : largeModels ? versions.largeModels : pretrained ? versions.pretrained : chat ? versions.chat : fallback ? versions.fallback : versions.default;
+  const files=new Map([...versions.beforeNative,...prior]);
   const old=new Uint8Array(base);
   const view=new DataView(old.buffer);
   const ranges=[];
@@ -485,10 +487,8 @@ export function driveMenu({base, current, kernel, restart, browserChanged, brows
       const cache = await caches.open(store);
       // One atomic batch. A missing or interrupted request leaves the
       // previous copy intact. Never persist the session's live Wasm heap.
-      const assets = ["index.html", "desktop.html", "launch.css", "launch.js", "sync.js", "sessionfile.js", "localnames.js", "vista.js", "browser.js", "input.js", "persistence.js",
-                      "ai/previous-gpu-files.js", "ai/device.js", "ai/gpu.js", "ai/gpu-worker.js", "ai/worker.js",
-                      "ai/llama-worker.js", "ai/formats.js", "ai/llama/index.js", "ai/llama/wllama.wasm",
-                      "ai/models/smol.gguf", "ai/models/smol.meta", "ai/models/stories.safetensors", "ai/models/stories.json", "ai/demo.bin", "ai/checkpoints.js", "ai/vendor/Reshape-DrnevA3L.js", "ai/vendor/backend_util-wAk0jKKw.js", "ai/vendor/device-CZPGtQBU.js", "ai/vendor/dist-BEA7rFoO.js", "ai/vendor/dist-Di5OaxMT.js", "ai/vendor/matMul16-BMxqG8cZ.js", "ai/vendor/nanogpt.js", "ai/vendor/pdf-D7kLCPoY.js", "ai/vendor/rolldown-runtime-BIlKYjNY.js", "ai/vendor/shared-DxiFmL-E.js", "ai/vendor/webgpu-BqGB2lmE.js", "ai/vendor/webgpu-GL5nM6pe.js", "ai/vendor/webgpu_backend-CXTdiUk_.js", "ai/vendor/webgpu_base-D9NDwz4I.js", "secondary.js", "temple.wasm", "volume.dat"];
+      await import("./offline-list.js");
+      const assets=globalThis.startupFiles;
       try {
         await cache.addAll(assets.map(file => new Request(new URL(file, document.baseURI),
                                               {cache: "no-store", redirect: "error"})));

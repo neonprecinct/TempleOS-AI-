@@ -10,3 +10,7 @@ __pycache__/
 /node_modules/
 /local-models/
 /training/temple/status*.json
+
+/.build/
+/tests/screens/
+/tests/native/screens/

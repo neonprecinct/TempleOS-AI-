@@ -1,3 +1,52 @@
+# TempleOS AI checks
+
+Use Node 22, Chrome, Python 3.11 or newer, NumPy and Zig 0.13.0 for the full build and browser suite. The distributed app only needs a browser and HTTP serving. Install the development dependency with `npm install`. Run tests in the repository root. The browser tests use disposable profiles.
+
+## Bundled guests and desktop
+
+```sh
+npm test
+NO_OPEN=1 PORT=48197 ./start
+```
+
+Keep the server running and use another terminal.
+
+```sh
+npm run test:chat
+npm run test:gpu
+node tests/ai-checkpoints.cjs
+CPU=1 node tests/ai-browser.cjs
+node tests/tiny-browser.cjs
+```
+
+The first suite checks the desktop mailbox, 18 trained examples through HolyC, model replacement, mounted sources, both kernel interfaces and saved disk migration. The browser suites cover the launcher, real desktop input, offline startup, history controls, GPU projection, device loss, checkpoints and dropped files. To check the published site directly, run `node tests/pages-models.cjs`. Set `DOWNLOAD_MODELS=500` to include the remote Qwen file.
+
+## All model profiles
+
+```sh
+./fetch-models
+npm run test:models
+```
+
+The optional downloads total about 2.4 GB. The tests switch between four web profiles, retry an empty Qwen reply after a long SmolLM2 conversation and send another message offline. The desktop test runs every model through a mailbox fixture connected to the actual inference guest. The separate launcher test drives a real desktop. A generated response establishes that the pipeline ran. These are functional checks and do not rate factual accuracy.
+
+## Build from source
+
+Use Zig on PATH or set ZIG to its absolute path. The desktop rebuild compares its outputs against the published files. The inference build writes the scalar and SIMD kernels and a RedSea image under chat/os. Repacking the model profiles also needs the matching files from fetch-models and about 3 GB of temporary disk space.
+
+```sh
+./rebuild
+python3 native/build.py --all
+python3 native/pack.py
+python3 native/legacy.py
+node tests/native/guest.mjs
+node tests/native/guest.mjs scalar
+node tests/native/recovery.mjs
+node tests/native/models.mjs 500
+```
+
+When changing only the inference HolyC files after a full local build, use `python3 native/refresh.py` to update the reserved file extents. Run `sha256sum -c SHA256SUMS` on a clean checkout to check the published files. The legacy launcher results below apply to the upstream port.
+
 # TempleOS launcher 141 verification
 
 Tested December 17, 2026 in isolated Linux browser profiles. The [24 files served on port 8101](evidence/141/live141.log) matched the package. Only the launcher HTML, CSS and JavaScript changed in the runtime. The WebAssembly module, build inputs, ISO and base volume match build 140. The independent 200-check workflow result belongs to build 136. These tests cover the launcher.

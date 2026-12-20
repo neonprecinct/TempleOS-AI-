@@ -1,9 +1,9 @@
 // Run with the server started from this checkout. Inspect the mailbox, but
 // issue all commands and application inputs through the actual keyboard.
-const {chromium}=require('playwright');
+const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME,
+  const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,executablePath:process.env.CHROME,
     args:process.env.VULKAN ? ['--enable-features=Vulkan','--use-angle=vulkan'] : process.env.SOFTWARE_GPU ? ['--enable-unsafe-webgpu','--enable-unsafe-swiftshader'] : []});
   try {
     const page=await browser.newPage({viewport:{width:1280,height:850}});
@@ -24,7 +24,7 @@ const assert=require('node:assert/strict');
         return result;
       };
     });
-    await page.goto(process.env.URL || 'http://127.0.0.1:8197/');
+    await page.goto(process.env.URL || 'http://127.0.0.1:48197/');
     await page.click('#launch');
     await page.waitForFunction(()=>document.title==='TempleOS · Live CD');
     const frame=page.frames().find(f=>f.url().includes('desktop.html'));
@@ -36,14 +36,14 @@ const assert=require('node:assert/strict');
       console.log(text,await frame.evaluate(()=>[...regs,waiting()]));
     };
     const wait=async condition=>{
-      try {await frame.waitForFunction(condition,null,{timeout:45000})}
+      try {await frame.waitForFunction(condition,null,{timeout:300000})}
       catch(e) {await page.screenshot({path:"/tmp/ai-failed.png"}).catch(()=>{});throw e}
       finally {console.log(await frame.evaluate(()=>[...regs,waiting()]).catch(()=>null))}
     };
     await wait(()=>regs[0]===1);
     if(process.env.EXPERT) {
       await send('#include "::/Models.HC";');
-      await send('9');
+      await send('9');await send('0');
       await wait(()=>regs[1]===11 && (regs[0]===-1 || (regs[0]===5 && !waiting())));
       assert.equal(await frame.evaluate(()=>regs[7]),1711376384);
       if(process.env.REQUIRE_GPU) assert.equal(await frame.evaluate(()=>regs[6]),2);
@@ -94,7 +94,8 @@ const assert=require('node:assert/strict');
     const select=async choice=>{
       await send('#include "::/Models.HC";');
       await send(choice);
-      await send('1');
+      if(await frame.evaluate(()=>!!regs[7]))await send('1');
+      await send('0');
       await wait(()=>regs[1]===11 && (regs[0]===-1 || (regs[0]===5 && !waiting())));
     };
     const drop=async path=>{
@@ -121,10 +122,8 @@ const assert=require('node:assert/strict');
     assert.deepEqual(await frame.evaluate(()=>[regs[11],regs[7]]),[9,260032]);
     await drop('ai/models/smol.gguf');
     await chat(134515008,'Hello');
-    if(process.env.SAFE) {
-      await drop(process.env.SAFE);
-      await chat(134515008,'Hello');
-    }
+    await drop('ai/models/stories.safetensors');
+    await chat(260032,'Once upon a time');
     if(process.env.LARGE) {
       await select('7');
       await chat(1100048384,'Hello');

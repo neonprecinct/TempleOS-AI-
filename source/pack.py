@@ -70,7 +70,10 @@ def pack(path, parent):
 
 
 for extra in ("AI.HC","Chat.HC","Train.HC","Models.HC","Sample.TXT","GPU.HC","GPUTest.HC","MatMul.WGSL","Decode.WGSL","GPUChat.HC"):
-    (Path("T") / extra).write_bytes(Path(extra).read_bytes())
+    # Preserve cluster numbers so existing desktop saves can be migrated.
+    data=Path(extra).read_bytes()
+    reserve={"GPUChat.HC":1537,"Decode.WGSL":2561}
+    (Path("T") / extra).write_bytes(data.ljust(reserve.get(extra,0),b" "))
 root, _ = pack(Path("T"), 1 + bitmap)
 struct.pack_into("<3xB4xQQQQQ", volume, 0, 0x88, 0, sectors, root, bitmap, 0x503201712)
 struct.pack_into("<H", volume, 510, 0xAA55)

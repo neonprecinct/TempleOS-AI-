@@ -53,7 +53,7 @@ const r=new Int32Array(mem.buffer,os.aiMailbox(),12);
 r[0]=1;
 cmd('AIRequest(0);',1);
 cmd('AIRequest(123);',-3);
-cmd("AIRequest(11,0,0,0,7);",-2);
+cmd("AIRequest(11,0,0,0,12);",-2);
 cmd("AIRequest(11,0,0,2,1);",-2);
 cmd('AIRequest(13,-1,8);',-2);
 cmd('AIRequest(12,0,65537);',-2);

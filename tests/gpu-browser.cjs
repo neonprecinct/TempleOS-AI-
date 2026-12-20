@@ -1,9 +1,9 @@
 // Run with the server started from this checkout. Inspect the mailbox, but
 // issue all commands and application inputs through the actual keyboard.
-const {chromium}=require('playwright');
+const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME,
+  const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,executablePath:process.env.CHROME,
     args:process.env.SOFTWARE_GPU ? ['--enable-unsafe-webgpu','--enable-unsafe-swiftshader'] : []});
   try {
     const page=await browser.newPage({viewport:{width:1280,height:850}});
@@ -25,7 +25,7 @@ const assert=require('node:assert/strict');
         return result;
       };
     });
-    await page.goto(process.env.URL || 'http://127.0.0.1:8197/');
+    await page.goto(process.env.URL || 'http://127.0.0.1:48197/');
     await page.click('#launch');
     await page.waitForFunction(()=>document.title==='TempleOS · Live CD');
     const frame=page.frames().find(f=>f.url().includes('desktop.html'));
@@ -50,20 +50,12 @@ const assert=require('node:assert/strict');
       await shot('Matrix');
     }
     await send('#include "::/GPUChat.HC";');
-    try {
-      await frame.waitForFunction(()=>waiting()===1 && gpu[1]===5 && gpu[0]===1,null,{timeout:90000});
-      await send("Hi");
-      await frame.waitForFunction(()=>gpu[1]===11 && !waiting(),null,{timeout:90000});
-      const [token,scores,op]=await frame.evaluate(()=>[result[0],
-        Array.from(new Float32Array(result.buffer,result.byteOffset+4,128)),regs[1]]);
-      assert.equal(op,14,'only the weight export should use the original backend');
-      assert(scores.every(Number.isFinite) && scores.some(v=>v!==0));
-      assert.equal(token,0,"Expected EOS after the demo greeting");
-      assert(scores[0]>=Math.max(...scores.slice(10,105)));
-      console.log('PASS HolyC 1M inference, end token',token);
-    } finally {
-      console.log(await frame.evaluate(()=>[...gpu,waiting()]));
-      await shot('Decode');
-    }
+    await frame.waitForFunction(()=>regs[0]===5 && waiting()===1,null,{timeout:90000});
+    await send("What is the capital of France?");
+    await frame.waitForFunction(()=>regs[1]===13 && regs[0]===5 && waiting()===1,null,{timeout:90000});
+    const text=await frame.evaluate(()=>new TextDecoder().decode(new Uint8Array(regs.buffer,regs.byteOffset+48,regs[2])));
+    assert.match(text,/Paris/);
+    console.log('PASS GPUChat opens shared TempleOS chat');
+    await shot('Decode');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

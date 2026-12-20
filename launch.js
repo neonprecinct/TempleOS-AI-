@@ -144,7 +144,7 @@ modal.onclick=e=>{
 function guide(){
  dialog("Quick guide");
  for(const [title,body] of [
-   ["Chat with SmolLM2",'Start chat opens Chat.HC on a fresh Live CD. At You> type your question and press Enter. Press q during a reply to stop it. Use /quit to return to the desktop.'],
+   ["Chat with SmolLM2",'Open web chat launches TempleChat. Desktop chat opens Chat.HC on a fresh Live CD. At You> type your question and press Enter. Press q during a reply to stop it. Use /quit to return to the desktop.'],
    ["First time here?","Choose Live CD and launch. Try 6*7; at the prompt, or select Guided tour before launch."],
    ["Keep your work","Enter a name for a fresh session. Save your files in TempleOS, then use Session → Sync & end session. Pick the name here to resume."],
    ["Disks and backups","Browser disks stay in this profile. Local disks use .tvol files. Back up saves a .tsession with the name and disk. Restore creates a separate copy."],
@@ -997,22 +997,24 @@ async function openAI(keys){
 $("chat").onclick=()=>run(()=>openAI('nn#include "::/Chat.HC";\r'));
 $("models").onclick=()=>{
  dialog("Choose a model");
- text("Open Models.HC on a fresh Live CD, then type the number of your model.");
+ text("Open Models.HC on a fresh Live CD, then type the model number. Press Enter for automatic acceleration or 1 for CPU.");
  const choices=document.createElement("dl");
  choices.className="models";
  for(const [key,name] of [
-   ["3","SmolLM2 135M · 92 MB"],
-   ["4","TinyStories · 1 MB"],
+   ["3","SmolLM2 135M · bundled"],
+   ["4","TinyStories 260K · bundled"],
    ["7","TinyLlama 1.1B · 500 MB"],
    ["8","SmolLM2 1.7B · 994 MB"],
-   ["9","TempleOS and HolyC expert · model 8 with a trained adapter"]
+   ["9","TempleOS and HolyC expert · 1.7B + adapter"],
+   ["10","SmolLM2 360M · 386 MB"],
+   ["11","Qwen2.5 Coder 0.5B · 531 MB"]
  ]){
    const number=document.createElement("dt"),description=document.createElement("dd");
    number.textContent=key;description.textContent=name;
    choices.append(number,description);
  }
  content.append(choices);
- text("On GitHub Pages, choices 7–9 fetch missing weights from Hugging Face. Choices 8 and 9 share a file. Use 3 or 4 offline.");
+ text("Choices 7–11 download weights from Hugging Face on GitHub Pages. All replies are generated locally in TempleOS. Models 1, 2 and 6 are the TempleGPT training options.");
  const instruction=document.createElement("p"),command=document.createElement("code");
  command.textContent='#include "::/Chat.HC";';
  instruction.append("After loading, enter ",command," at the prompt. Review generated code before running it.");

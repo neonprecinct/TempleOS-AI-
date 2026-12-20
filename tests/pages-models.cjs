@@ -1,30 +1,55 @@
-// Use a GitHub Pages origin with local scripts and the real pinned downloads.
-// Opt in explicitly since the test transfers about 1.5 GB.
+// Check a real deployment from a clean browser. Optional model downloads
+// use the same revision-pinned URLs as the site and can exceed 2 GB.
 const assert=require('node:assert/strict');
-const {chromium}=require('playwright');
+const {chromium}=require('playwright-core');
 (async()=>{
-  if(!process.env.DOWNLOAD_MODELS) throw Error('Set DOWNLOAD_MODELS=1 to test the hosted downloads');
-  const browser=await chromium.launchPersistentContext('',{executablePath:process.env.CHROME});
-  try {
-    const page=await browser.newPage();
-    page.on('console',m=>console.log(m.text().slice(0,160)));
-    const origin='https://neonprecinct.github.io/TempleOS-AI-/';
-    await page.route(origin+'**',route=>route.request().url()===origin ?
-      route.fulfill({contentType:'text/html',body:'<!doctype html><title>Model test</title>'}) :
-      route.fulfill({contentType:'text/javascript',path:'ai/large-models.js'}));
-    await page.goto(origin);
-    const results=await page.evaluate(async()=>{
-      const {largeModel}=await import('./ai/large-models.js');
-      console.log(JSON.stringify(await navigator.storage.estimate()));
-      const reports=[];
-      for(const n of [9,8,7]){
-        const notes=[];
-        const f=await largeModel(n,null,t=>{notes.push(t);console.log(t)});
-        reports.push([f.size,await f.slice(0,4).text(),notes[0].includes('cached')]);
-      }
-      return reports;
-    });
-    assert.deepEqual(results,[[993874912,'GGUF',false],[993874912,'GGUF',true],[500315520,'GGUF',false]]);
-    console.log('PASS verified both model downloads and shared cache');
-  } finally {await browser.close()}
+  const root=process.env.URL||'https://neonprecinct.github.io/TempleOS-AI-/';
+  const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true});
+  try{
+    const context=await browser.newContext();
+    const page=await context.newPage();
+    const requests=[],errors=[];
+    context.on('request',r=>requests.push([r.method(),r.url()]));
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(root);
+    await page.click('#webChat');
+    assert.equal(page.url(),new URL('chat/index.html',root).href);
+    async function ready(id){
+      await page.waitForSelector('body.ready,body.fault',{timeout:240000});
+      if(await page.locator('body.fault').count())throw Error(await page.innerText('#notice'));
+      assert.equal(await page.getAttribute('#model','data-choice'),id);
+      console.log('Booted',id,await page.innerText('#state'));
+    }
+    await ready('135');
+    await page.click('#local');
+    await page.click('button[title="View RedSea source"]');
+    assert.match(await page.innerText('dialog pre'),/U0 Transformer/);
+    await page.click('#close');
+    async function ask(id){
+      const before=requests.length;
+      await context.setOffline(true);
+      await page.fill('#prompt',id==='500'?'Write one line of Python to print Hello World.':'What is the capital of France?');
+      await page.press('#prompt','Enter');
+      await page.locator('button[title="Regenerate"]').last().waitFor({timeout:200000});
+      const reply=await page.locator('.assistant .bubble').last().innerText();
+      console.log(id,reply.slice(0,120));
+      assert.match(reply,id==='500'?/print\s*\(/:/Paris/i);
+      assert.deepEqual(requests.slice(before),[]);
+      await context.setOffline(false);
+    }
+    await ask('135');
+    assert.ok(requests.some(([,s])=>s.endsWith('/chat/os/volume.dat')));
+    assert.ok(requests.every(([method,url])=>method==='GET'&&url.startsWith(root)));
+    if(process.env.DOWNLOAD_MODELS)for(const id of process.env.DOWNLOAD_MODELS.split(',')){
+      await page.click('#new');
+      await page.click('#model');
+      await page.click('[data-model="'+id+'"]');
+      await ready(id);
+      await ask(id);
+      await page.reload();
+      await ready(id);
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS published launcher, source and offline generation');
+  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

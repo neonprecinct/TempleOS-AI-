@@ -65,24 +65,17 @@ async function train(text,epochs,rate,batch) {
   }
 }
 
-async function generate(input,maxLength,opt,seed) {
-  const temperature = (opt & 65535 || 80)/100, topK = opt >>> 16 || 20;
-  if (!input || maxLength<1 || maxLength>256 || topK>128 || temperature>3)
-    return send({error:2});
-  const random = Math.random;
-  if (seed) Math.random = ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
-  let step=0;
-  function report(r) {
-    const text=r.output.at(-1).content.slice(input.length);
-    // Never interpret model text as DolDoc markup.
-    send({output:new TextEncoder().encode(text.replace(/[^ -~\n]|\$/g,'?')),step});
+// Training owns the variables. Export a data-only snapshot for the
+// HolyC guest on the first chat after creation, training or restore.
+async function snapshot(){
+  const floats=new Float32Array(params);
+  let offset=0;
+  for(const variable of model.model.variables){
+    floats.set(await variable.data(),offset);
+    offset+=variable.size;
   }
-  try {
-    const result=await model.responses.create({input,maxLength,temperature,topK,
-      nonConversational:true,chunkSize:1},r=>{step++;report(r)});
-    report(result);
-    send({done:true});
-  } finally { Math.random=random; }
+  if(offset!==params)throw Error('Unexpected snapshot layout');
+  self.postMessage({snapshot:floats.buffer},[floats.buffer]);
 }
 
 function assign(v,values) {
@@ -143,14 +136,15 @@ self.onmessage=async ({data:{op,arg,opt,seed,input,cpu}})=>{
   try {
     if (op===10) {
       if (running===12) model.training.cancel();
-      if (running===13) model.responses.cancel();
+
       return;
     }
     running=op;
-    const text=op===12 || op===13 ? new TextDecoder().decode(input) : '';
+    const text=op===12 ? new TextDecoder().decode(input) : '';
     if (op===11) await create(cpu,opt,seed===1);
     if (op===12) await train(text,arg,opt||1000,seed||1);
-    if (op===13) await generate(text,arg,opt,seed);
+    if (op===19) await snapshot();
+    if (op===13) throw Error('Inference is only available to the TempleOS guest');
     if (op===14 || op===15) await checkpoint(input,op===15);
     running=0;
   } catch (e) {

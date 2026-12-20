@@ -1,6 +1,6 @@
 # TempleOS V5.03 · Web launcher 141
 
-Run `./start` from the extracted folder with Python 3 and open the printed address, normally [127.0.0.1:8101](http://127.0.0.1:8101/). On Windows run `python -m http.server 8101 --bind 127.0.0.1` from that folder. Leave the server running. All files and disk operations stay local.
+Run `./start` from the extracted folder with Python 3 and open the printed address, normally [127.0.0.1:8197](http://127.0.0.1:8197/). On Windows run `python -m http.server 8197 --bind 127.0.0.1` from that folder. Leave the server running. Local startup uses files on your machine. See the [AI guide](README.md) for web chat and optional model downloads.
 
 ## Start here
 
@@ -8,7 +8,7 @@ Choose **Launch TempleOS** for a fresh desktop. Enter `6*7;` and press Enter, or
 
 **Full screen** fills the tab and hides the toolbar. Tap **Esc** to exit a guest program. Hold it for about 1.2 seconds or select **Menu** to bring the toolbar back. To hide browser bars as well, press **F11** on desktop Chrome or Firefox. Press **F11** again to restore the window.
 
-For a button that uses the same browser window mode as F11, load the separate **TempleOS-Fullscreen-140** add-on. Its README explains Chrome's **Load unpacked** and Firefox's **Load Temporary Add-on**. It only handles trusted clicks on the local launcher at port 8101. Firefox removes the temporary add-on on restart. The port also works without it.
+For a button that uses the same browser window mode as F11, load the separate **TempleOS-Fullscreen-140** add-on. Its README explains Chrome's **Load unpacked** and Firefox's **Load Temporary Add-on**. It only handles trusted clicks on the local launcher at port 8197. Firefox removes the temporary add-on on restart. The port also works without it.
 
 ## Name a session
 

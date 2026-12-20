@@ -23,11 +23,11 @@ header{text-align:center;min-width:0}
 #quick{background:linear-gradient(155deg,#16183cf7,#10112df7);border:2px solid #908fc0;border-radius:10px;box-shadow:0 0 0 4px #100d29,0 7px 0 3px #090924;margin-top:34px;padding:26px}
 #quick h2{font-size:clamp(23px,2vw,29px);letter-spacing:-.035em;line-height:1.2}
 #quick p{color:#d6d7f2;margin:12px auto 0;font-size:16px;text-wrap:balance}
-#chat{color:#111833;background:linear-gradient(#a2ffed,#60e5dd);border-color:#dcffff;box-shadow:0 4px 0 #278699,0 6px 0 #090924,inset 0 2px #fff7,inset 0 -2px #37c2c1}
-#chat:hover:not(:disabled){background:linear-gradient(#cafff5,#83fdf3)}
+#webChat{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;font-weight:700;text-decoration:none;font-size:18px;border:2px solid;border-radius:7px;margin-top:22px;color:#111833;background:linear-gradient(#a2ffed,#60e5dd);border-color:#dcffff;box-shadow:0 4px 0 #278699,0 6px 0 #090924,inset 0 2px #fff7,inset 0 -2px #37c2c1}
+#webChat:hover,#webChat:focus-visible{background:linear-gradient(#cafff5,#83fdf3)}
 #quick .caption{font:14px/1.35 var(--mono);margin-top:19px;color:#9cfff6}
 #quick button{font-size:17px;min-height:52px}
-.shortcut{display:grid;grid-template-columns:1.4fr 1fr;gap:13px;margin-top:24px}
+.shortcut{display:grid;grid-template-columns:1.4fr 1fr;gap:13px;margin-top:17px}
 #landing footer{text-align:center;line-height:1.7;color:#ffffff;padding:2px 11px;background:#0c0c32d9;border-radius:5px}
 footer span{margin:0 6px}
 footer a{color:var(--gold);text-decoration:none;white-space:nowrap}
@@ -325,7 +325,7 @@ footer,.version{position:relative;isolation:isolate}
  #quick p{font-size:15px}
  #quick .caption{font-size:13px}
  #quick button{font-size:16px;min-height:48px}
- .shortcut{margin-top:19px}
+ .shortcut{margin-top:15px}#webChat{min-height:46px}
 }
 @media(max-width:390px){
  #quick{padding:18px 12px}
@@ -335,3 +335,5 @@ footer,.version{position:relative;isolation:isolate}
  footer{font-size:12px;letter-spacing:0}
  footer span{margin:0}
 }
+
+#webChat svg{width:22px;height:22px}#webChat i{display:flex}

@@ -1,16 +1,17 @@
-# TempleOS AI • first milestone
+# TempleOS AI architecture
 
-Independent snapshot of neonprecinct/TemplsOSWASM main e5f3a8f4dfc5dccd4adcc6464ac804873f31ec13 (718 files, upstream SHA256SUMS checked). Keep the ISO and the original Maze program unchanged.
+The [web chat](chat/index.html) and [desktop chat](source/Chat.HC) share [one inference worker](chat/engine.js). Each active worker hosts a local instance of the TempleOS Wasm port. The desktop uses its own visible guest in addition to that worker. The two instances have separate linear memories and RedSea disks.
 
-## Design before implementation
+## Follow one prompt
 
-* source/extract.py expands the hash-checked 5.03 RedSea ISO. build.py lowers selected HolyC to C and Zig links a freestanding wasm32 runtime. sysimage.py and link.cjs link compiled units. This is a source port. There is no x86 instruction loop. browser.js instantiates dynamic guest Wasm with h.svc, executes it and resumes suspended work through browser.execute/resume.
-* Linear memory holds the heap, virtual hardware state, indexed framebuffer and private writable RedSea volume. Browser events, timers, frame ticks and cooperative task resumption replace PC interrupts. The browser presents pixels and sound, delivers keys and pointer events and saves volume changes via persistence.js. secondary.js handles parallel work.
-* Add a typed integer service to the guest compiler, copy through a bounded mailbox and poll it once per frame. Keep model state in a dedicated worker per mounted desktop. Start with a HolyC request and a real forward pass, then train, report progress and round-trip a checkpoint. Ship guest code on RedSea. Keep the original launcher and guest rendering.
-* T/Demo/Games/Maze.HC uses mouse-drawn text cells, a draw callback and right-click four-neighbor depth-first traversal with visited dots, a 2048-entry explicit stack, backtracking and a boundary exit. Later MazeAI.HC can compare this with BFS and a policy learned from BFS paths on the same grids.
-* GenAI NanoGPT 1.7.4 exposes TeachableLLM.create, selectBackend, trainTokeniser, training.job and responses.create. Its MIT package bundles TensorFlow.js and a WebGPU backend. Prefer it to karpathy/nanoGPT (Python/PyTorch training) and 0hq/WebGPT (browser inference). Keep the worker local.
+1. [guest.js](chat/guest.js) instantiates the SIMD or scalar TempleOS module, reserves an arena and mounts [the disk](chat/os/volume.dat). [weights.js](chat/weights.js) converts known tensor blocks and checks the resulting data against the model catalog. The browser handles file formats and storage.
+2. Startup sends a fixed include command to the TempleOS shell. The guest compiler reads [TempleChat.HC](native/TempleChat.HC) and [Small.HC](native/Small.HC) from RedSea and generates Wasm. [vector.h](native/vector.h) adds compiler instructions for memory access and vector arithmetic. The inference build removes the desktop AIRequest service and its export. It has no host operation that accepts a prompt and returns an answer.
+3. The UI supplies length-prefixed UTF-8 messages and control words through the chat mailbox. Prompt bytes never go into the compiler command. HolyC builds the model template, encodes the text, manages the attention cache, computes the transformer, selects tokens and returns decoded text. It can ask the [GPU driver](GPU.md) to execute the final projection. CPU-only mode skips this step.
+4. The browser polls for output and renders it as text. The desktop [device adapter](ai/device.js) maps op 13 onto that same worker. It limits the display to 2,047 plain ASCII bytes and neutralizes DolDoc commands. The optional [trainer](ai/trainer.js) only handles training, checkpoints and snapshots. It rejects generation requests.
 
-## Mailbox v1
+SmolLM2 and Qwen have a 1,024-token context in this port. The transport sends at most 31 messages within 32 KiB and removes complete older pairs first. When a model would stop before its first visible answer in a conversation, HolyC can retry using just the latest question. The transcript stays intact. TinyLlama, TinyStories and the character models receive one prompt at a time. The small models have separate context lengths of 512 for TinyStories and 256 for TempleGPT.
+
+## Desktop mailbox v1
 
 HolyC compiles `AIRequest(op,ptr,len,arg,opt,seed)` as a call to h.svc with selector 0x414901. Omitted arguments are zero. Include `#include "::/AI.HC"` in the same source unit as calls to its wrappers. See Train.HC for the asynchronous control flow. The desktop attaches the device on mount and polls when drawing, including guest timer wakes. No new Wasm imports are required. The device is absent in standalone compiler instances.
 
@@ -22,16 +23,16 @@ The Wasm export aiMailbox() returns a byte offset into that instance's linear me
 | 1–8 | State, backend (0 none, 1 CPU, 2 WebGPU), parameter count, progress, scaled loss, elapsed ms, error, payload bytes |
 | 9 | Copy current payload into writable ptr of capacity len. Returns copied length. No terminator is appended. |
 | 10 | Request cancellation. Training and generation stop cooperatively. Other active operations can discard the worker. |
-| 11 | Create a fresh model, arg 1 forces CPU. opt 0 or 1 selects 1M, opt 2 selects 10M. Options 3–5 and 7–9 select the pretrained worker and 6 loads the 1M demo. Replaces any unsaved model. |
+| 11 | Create a fresh model, arg 1 forces CPU. opt 0 or 1 selects 1M, opt 2 selects 10M. Options 3–5 and 7–11 select the supported weight profiles. Option 6 loads the 1M demo. Replaces any unsaved model. |
 | 12 | Train on ptr,len text. arg epochs 1–32, opt learning rate in millionths 1–10000, seed slot batch size 1–4. Provide at least 256 × batch + 1 characters. |
-| 13 | Generate from ptr,len prompt. arg 1–256 tokens, opt high 16 bits top-k, low 16 temperature in hundredths, seed 0 random. Defaults 20 and 80. Read cumulative text with op 9. |
+| 13 | Generate from ptr,len prompt. arg 1–256 tokens, opt low 16 bits set temperature in hundredths. High bits are reserved for compatibility. Temperature zero selects greedy decoding. TempleGPT always uses greedy decoding. Read cumulative text with op 9. |
 | 14 | Export a self-contained 1M file or a 10M reference to staging. Wait for state 5 before AISaveModel writes them through FileWrite. |
 | 15 | Load a checkpoint into an initialized model. AILoadModel uses FileRead and submits a copy. |
 | 16 | Destroy the model and worker. |
 | 17 | Return the last submitted opcode. AISaveModel requires a completed export. |
-| 18 | Active profile word after staging. 0 none, 1 TempleGPT 1M, 2 TempleGPT 10M, 3 chat, 4 completion. |
+| 18 | Active profile word after staging. 0 none, 1 TempleGPT 1M, 2 TempleGPT 10M, otherwise the selected model number. The demo reports 1 and a dropped file reports its matched profile. |
 
-Text inputs are limited to 65,536 bytes. Use printable ASCII. A request returns 1 when queued, -1 busy, -2 invalid range, -3 unknown op or -4 absent. States are 0 absent, 1 idle, 2 queued, 3 running, 4 stopping, 5 complete, 6 cancelled and -1 failed. Errors are 1 worker/backend, 2 bad parameters or output limit, 3 missing model, 4 bad checkpoint, 5 device loss, 6 timeout, 7 storage failure, 8 missing drop, 9 invalid model or load failure, 10 generation failure or context overflow and 11 inference-only operation. A worker failure, device loss or timeout discards unsaved state. Recreate and load the last saved file. The timeout is 15 minutes per request and 30 seconds after cooperative cancellation. Use short runs.
+The desktop request accepts up to 65,536 input bytes. Generation also checks the smaller chat mailbox and per-model context limits. States are 0 absent, 1 idle, 2 queued, 3 running, 4 stopping, 5 complete, 6 cancelled and -1 failed. Error 8 means no drop, 9 means model load failed and 10 means a generation or context error. A failed pretrained replacement retains the previous model. A timeout discards the current worker.
 
 ## TempleGPT-1M
 
@@ -55,70 +56,14 @@ Run `CHROME=/usr/bin/google-chrome node tests/ai-checkpoints.cjs` against the lo
 
 ## Dependencies and provenance
 
-The guest disk adds ten files at its root during packing. The original ISO is unchanged. The sample is original demonstration text. The browser modules in ai/vendor are from the [@genai-fi/nanogpt 1.7.4 distribution](https://www.npmjs.com/package/@genai-fi/nanogpt/v/1.7.4) with its [MIT license](ai/vendor/LICENSE). One console log of training tokens was removed. The local CPU MatMul16 kernel now applies the requested GELU activation for v1. The published CPU implementation returned a plain matrix product. This correction changes CPU outputs for existing weights. See [GPU.md](GPU.md) for the parity checks. Its generated TensorFlow.js backend and GPU device exports are version-specific. Recheck these imports, tensor order, training callbacks, licenses and offline asset lists before upgrading. The worker only uses local inputs. For comparison see [GenAI NanoGPT](https://github.com/knicos/genai-nanogpt), [nanoGPT](https://github.com/karpathy/nanoGPT) and [WebGPT](https://github.com/0hq/WebGPT).
-
-## Verification and remaining work
-
-Run `node tests/ai-guest.cjs`, `node tests/kernelbootcheck.cjs`, `node tests/consolecheck.cjs` and `node tests/taskviewcheck.cjs` at project root. Run displayunitcheck.cjs by absolute path from the rebuilt directory containing T/. All five passed. A fresh rebuild matched the Wasm, disk, AOT results and both root includes. The upstream test reports describe the earlier port.
-
-With Playwright installed and the local server running, run `CHROME=/usr/bin/google-chrome SOFTWARE_GPU=1 node tests/ai-browser.cjs` or set CPU=1 instead. Set URL to override the loopback address. The test uses a temporary browser profile, observes the registers and drives the original launcher and guest with keyboard input. It tests boot, creation, training, save, destruction, fresh load, generation and stop. The recorded WebGPU run used Chrome's Google SwiftShader fallback. It exercised WebGPU compute, with no evidence of physical GPU acceleration. A separate worker round trip produced a byte-identical checkpoint.
-
-This milestone leaves arbitrary architecture settings, validation sets and metrics, scheduled checkpoints, optimizer resume, a graphical loss plot, hardware benchmarks and MazeAI for later work. The loss display uses text bars. Seeded sampling is best effort across backends. Cross-session disk restoration, device loss, memory pressure and all original programs have not been exhaustively tested. Keep backups. Avoid relying on old volume deltas against the new base disk.
-
-The 10M keyboard test passed on SwiftShader using a 320-byte sample for one training update, a 96-byte reference, fresh worker reload, four generated characters and cancellation of a second request. A separate two-step run reached reload but the browser closed during generation. A worker-only round trip reproduced the same checkpoint reference.
-
-The forced CPU keyboard test also passed, including cancellation and return to the prompt. [CPU evidence](evidence/TempleGPT-CPU.png) and [WebGPU evidence](evidence/TempleGPT-WebGPU.png) show independent runs. Timing depends on the backend and the generated sequence.
-
-## Scaling beyond this milestone
-
-A 1 GB target refers to file size. At decimal GB scale, weights alone would allow approximately 250 million float32 or 500 million float16 parameters. The 10M checkpoint path supplements the 64 MiB guest volume with chunked reads and writes. Further scaling depends on measuring peak memory and throughput, reducing precision where supported and providing portable backups. Training requires additional memory for activations, optimizer state and gradients. For pretrained inference measurements see below.
-
-## Chat startup and CPU fallback
-
-With no active model Chat.HC selects SmolLM2. GPUChat.HC requests profile 1 with the final creation argument set to 1. This reads the local ai/demo.bin checkpoint and verifies its v1 header, length, digest and finite values. An active model takes precedence. Train.HC and Models.HC still initialize fresh weights when creating a new model. Chat now defaults to top-k 1 for reproducible demo completions. GPUChat also recognizes the end token. Without an adapter it uses the standard AI worker for one completion. Chat.HC stays open for multiple prompts.
-
-The demo was trained locally with training/train.py on 17 original prompt/answer pairs using 240 Adam updates. tests/chat-demo.py checks those same 17 completions. This is a regression test for memorization. There is no held-out accuracy claim. In the in-app browser the CPU path answered Hello and What is HolyC? and returned to the input prompt. The new checkpoint has yet to be tested on a physical GPU.
-
-## Pretrained models
-
-HolyC drives model selection, prompts, generation controls and display. The local [worker](ai/llama-worker.js) runs [wllama 4.1.0](https://github.com/ngxson/wllama) and llama.cpp with WebGPU offload and single-thread Wasm for CPU work. The JavaScript and Wasm files come from the npm distribution of @wllama/wllama. MIT notices are under ai/llama. This path provides inference only. Training and WebGPU remain available for TempleGPT.
-
-* Choice 3 uses [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) in [bartowski's Q4_0 GGUF](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf). The file contains 134,515,008 parameters in mixed precision. Run `python3 training/smol-metadata.py` to extract smol.meta from smol.gguf. This derived header supplies the tokenizer and architecture for matching Safetensors imports. See ai/models/apache.LICENSE.
-* Choice 9 attaches [the locally trained HolyC adapter](training/temple/README.md) to the unchanged choice 8 base. The dedicated role, sampling settings, and weights apply only to choice 9.
-* Choice 4 uses [Karpathy's stories260K](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K). Run `python3 training/package-tiny.py DIRECTORY` with NumPy and the two original files stories260K.bin and tok512.bin. The script verifies both hashes and converts the 260,032 weights and tokenizer. See ai/models/karpathy.LICENSE.
-
-For choice 5, drop one trusted file into the live desktop before selecting the menu entry. The browser holds the file outside the guest disk. A rejected import leaves the previous model active. Switching temporarily needs memory for both models.
-
-* [GGUF validation](ai/formats.js) accepts single-file v3 Llama models with 32-byte alignment, a header and tensor directory within 16 MiB and supported GGML types. Chat requires embedded chat template metadata. Other files use raw completion. A 1 GiB file ceiling is an input limit. Actual memory use is larger and some models under the ceiling can still exceed adapter or browser limits.
-* Safetensors requires the exact tied-weight tensor names, shapes, tokenizer and configuration of the two bundled models. Conversion accepts F32, BF16 and F16, reverses the HF rotary layout and constructs an in-memory GGUF. Tested with the bundled F32 file and the [original BF16 SmolLM2 checkpoint](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/blob/12fd25f77366fa6b3b4b768ec3050bf629380bac/model.safetensors). Equal shapes alone cannot establish tokenizer compatibility.
-* Context is capped at 1,024 tokens for chat and 512 for the bundled story model. Chat estimates the space for previous turns and drops old pairs as needed. Reload the model to clear history. Output is limited to 2,047 bytes of guest-safe text. Throughput uses nonempty streamed chunks as a token estimate.
-
-With the launcher running and Playwright installed, use `CHROME=/usr/bin/google-chrome node tests/tiny-browser.cjs`. The test drives the HolyC console, checks Hello for repetition, cancels a generation, follows up, changes to story completion, rejects a malformed file and imports a local GGUF. Set SAFE to the path of the original BF16 file to exercise that import too. This checks operation, not factual accuracy.
+The original ISO is unchanged. The sample is original demonstration text. The browser modules in ai/vendor are from the [@genai-fi/nanogpt 1.7.4 distribution](https://www.npmjs.com/package/@genai-fi/nanogpt/v/1.7.4) with its [MIT license](ai/vendor/LICENSE). One console log of training tokens was removed. The local CPU MatMul16 kernel now applies the requested GELU activation for v1. The published CPU implementation returned a plain matrix product. This correction changes CPU outputs for existing weights. Its generated TensorFlow.js backend and GPU device exports are version-specific. Recheck these imports, tensor order, training callbacks, licenses and offline asset lists before upgrading. The worker only uses local inputs. For comparison see [GenAI NanoGPT](https://github.com/knicos/genai-nanogpt), [nanoGPT](https://github.com/karpathy/nanoGPT) and [WebGPT](https://github.com/0hq/WebGPT).
 
 
-### Local models and WebGPU measurements
+## Weights and adapters
 
-The optional [download script](fetch-models) pins revisions and checks SHA-256 for [TinyLlama Chat Q3_K_S](https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/tree/52e7645ba7c309695bec7ac98f4f005b139cf465) and [SmolLM2 Instruct Q4_0](https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF/tree/1f03464768bfcc0319fc50da8ff5fb20b6417ba2). The weights stay outside Git. On GitHub Pages, [the loader](ai/large-models.js) fetches the selected base directly from Hugging Face, verifies SHA-256, and tries to store it in Cache Storage. Browsers can decline storage or evict cached files. The desktop shares its most recent download across model switches. On local servers, use `./fetch-models` to populate `local-models/`. You can also drop the exact GGUF onto the desktop before selecting 7, 8 or 9. Choice 5 loads generic supported files without the trained adapter.
+- The bundled [SmolLM2 135M](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) uses [bartowski’s Q4_0 GGUF](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/blob/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_0.gguf). See [Apache license](ai/models/apache.LICENSE).
+- [TinyStories 260K](https://huggingface.co/karpathy/tinyllamas/tree/0bd21da7698eaf29a0d7de3992de8a46ef624add/stories260K) uses the tensors and tokenizer prepared by [package-tiny.py](training/package-tiny.py). See [license](ai/models/karpathy.LICENSE).
+- [fetch-models](fetch-models) lists exact revisions and SHA-256 sums for the optional SmolLM2, Qwen and TinyLlama files. [pack.py](native/pack.py) and [legacy.py](native/legacy.py) derive dictionaries, tensor maps and integrity records. The browser only accepts supported layouts. The Q3_K conversion uses the [GGML block format](https://github.com/ggml-org/llama.cpp/blob/master/ggml/src/ggml-quants.c). Repacking some tensors to signed 8-bit blocks can change rounding.
+- The [expert adapter](training/temple/README.md) uses the same 1.7B file as choice 8. The loader copies verified float16 data as float32. HolyC applies both rank-eight matrix products at four projections per layer.
 
-The worker requests all layers and reports WebGPU only when llama.cpp logs a positive WebGPU model buffer allocation. The offload count alone can be misleading without an adapter. Some operations may still run on CPU. A rejected GPU load retries once in a fresh CPU worker. A failed replacement keeps the previous model. To force CPU from a fresh prompt, enter `AIRequest(11,0,0,1,8);` and wait for `AIRequest(1);` to return 5 before opening Chat. A device loss during generation may require reloading the model.
-
-Chrome 159 on Linux with Vulkan reported an AMD RDNA 4 adapter, fallback false. Each row is one headed worker run with the prompt “Hello” and a 12-token cap. The time to first output excludes model loading. The GPU memory column covers only model buffers. The 1.7B model also allocated 192 MiB of GPU KV cache and 17.72 MiB of GPU compute buffers.
-
-| Model | File bytes | GPU weights | Load | First output | Generation |
-|---|---:|---:|---:|---:|---:|
-| SmolLM2 135M | 91,893,088 | 85.93 MiB | 1,196 ms | 122 ms | 294 ms |
-| TinyLlama 1.1B | 500,315,520 | 475.51 MiB | 2,743 ms | 164 ms | 322 ms |
-| SmolLM2 1.7B | 993,874,912 | 946.13 MiB | 4,099 ms | 219 ms | 430 ms |
-
-All three also generated on forced CPU. In the [HolyC console test](evidence/SmolLM2-1.7B-WebGPU.png), choice 8 returned nine streamed chunks in 314 ms. These short samples test operation. TinyLlama gave an unrelated response to the greeting.
-
-With Playwright available and the server on port 8197, reproduce with
-
-```sh
-export CHROME=/usr/bin/google-chrome
-VULKAN=1 HEADED=1 REQUIRE_GPU=1 node tests/pretrained.cjs ai/models/smol.gguf local-models/*.gguf
-CPU=1 node tests/pretrained.cjs ai/models/smol.gguf local-models/*.gguf
-VULKAN=1 REQUIRE_GPU=1 LARGE=1 node tests/tiny-browser.cjs
-node tests/pretrained-retry.mjs
-PRETRAINED=1 node tests/gpu-upgrade.cjs
-```
+These integrity checks catch wrong or damaged files. The browser, delivered code and runtime still need to be trusted. A saved web chat is plain text. Training quality and factual correctness are separate from runtime tests.

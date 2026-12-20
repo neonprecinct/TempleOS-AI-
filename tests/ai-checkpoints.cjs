@@ -1,10 +1,10 @@
 // Use an isolated browser profile so corruption tests cannot touch a user's models.
-const {chromium}=require('playwright');
+const {chromium}=require('playwright-core');
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROME});
+  const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,executablePath:process.env.CHROME});
   try {
     const page=await browser.newPage();
-    await page.goto(process.env.URL || 'http://127.0.0.1:8197/');
+    await page.goto(process.env.URL || 'http://127.0.0.1:48197/');
     await page.evaluate(async ()=>{
       const {saveLarge,loadLarge,InvalidCheckpoint}=await import('./ai/checkpoints.js');
       const config={nLayer:13,nEmbed:256,nHead:8,blockSize:256};

@@ -5,12 +5,12 @@ U0 Chat()
   I64 seen,n,limit=32,temp=60,k=1,seed=0;
   if (!AIReady(2)) return;
   if (AIRequest(18)>=3) {
-    limit=96;
+    limit=128; temp=0;
     if (AIRequest(18)==4) {
       "Story completion\n";
       k=32;
       temp=85;
-    } else "Local Llama chat\n";
+    } else "TempleOS HolyC chat\n";
   }
   "/set /quit   q stops\n";
   while (TRUE) {
@@ -29,13 +29,12 @@ U0 Chat()
       else "Load failed %d. Check model size.\n",AIGetError();
     } else if (!StrCmp(s,"/set")) {
       limit=GetI64("Tokens: ",limit,1,256);
-      temp=GetI64("Temperature x100: ",temp,1,300);
-      k=GetI64("Top k: ",k,1,128);
+      temp=GetI64("Temperature x100: ",temp,0,120);
       seed=GetI64("Seed (0 random): ",seed);
     } else {
       seen=0;
       buf=CAlloc(2048);
-      "GPT> ";
+      "HolyC> ";
       n=AIGenerate(s,limit,temp,k,seed);
       if (n==1) {
         do {

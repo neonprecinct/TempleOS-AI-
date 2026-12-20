@@ -6,22 +6,23 @@ U0 Models()
     "Device unavailable or busy.\n";
     return;
   }
-  "Local models\n";
+  "HolyC inference\n";
   "1  New TempleGPT 1M\n";
   "2  New TempleGPT 10M\n";
   "3  SmolLM2 135M Q4 chat\n";
   "4  TinyStories 260K completion\n";
-  "5  Dropped GGUF or Safetensors\n";
+  "5  Dropped supported weights\n";
   "6  TempleGPT 1M demo\n";
-  "7  TinyLlama 1.1B Q3 (500 MB local)\n";
-  "8  SmolLM2 1.7B Q4 (994 MB local)\n";
+  "7  TinyLlama 1.1B Q3\n";
+  "8  SmolLM2 1.7B Q4\n";
   "9  TempleOS and HolyC expert (1.7B)\n";
-  size=GetI64("Model [3]: ",3,1,9);
+  "10 SmolLM2 360M\n";
+  "11 Qwen2.5 Coder 0.5B\n";
+  size=GetI64("Model [3]: ",3,1,11);
   if (AIParams()) {
     if (!GetI64("Replace active model? 1=yes: ",0,0,1)) return;
   }
-  if (size<3 || size==6)
-    cpu=GetI64("Backend 0=auto 1=CPU: ",0,0,1);
+  cpu=GetI64("Backend 0=auto 1=CPU: ",0,0,1);
   "Loading...\n";
   AICreateModel(cpu,size);
   AIWait();

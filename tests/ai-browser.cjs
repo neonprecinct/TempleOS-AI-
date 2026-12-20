@@ -1,11 +1,11 @@
 // Run with the server started from this checkout. Inspect the mailbox, but
 // issue all commands and application inputs through the actual keyboard.
-const {chromium}=require('playwright');
+const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
 (async()=>{
   const large=!!process.env.LARGE;
   const params=large ? 10263296 : 1000832;
-  const browser=await chromium.launch({executablePath:process.env.CHROME,
+  const browser=await chromium.launch({channel:'chrome',chromiumSandbox:true,executablePath:process.env.CHROME,
     args:process.env.SOFTWARE_GPU ? ['--enable-unsafe-webgpu','--enable-unsafe-swiftshader'] : []});
   try {
     const page=await browser.newPage({viewport:{width:1280,height:850}});
@@ -25,7 +25,7 @@ const assert=require('node:assert/strict');
         return result;
       };
     });
-    await page.goto(process.env.URL || 'http://127.0.0.1:8197/');
+    await page.goto(process.env.URL || 'http://127.0.0.1:48197/');
     await page.click('#launch');
     await page.waitForFunction(()=>document.title==='TempleOS · Live CD');
     const frame=page.frames().find(f=>f.url().includes('desktop.html'));
@@ -89,7 +89,7 @@ const assert=require('node:assert/strict');
     assert.equal(await frame.evaluate(()=>regs[8]),large?1:2);
     if (large) {
       await send('/set');
-      for (const v of ['4','80','8','123']) await send(v);
+      for (const v of ['4','80','123']) await send(v);
     }
     await send('Hello');
     await wait(()=>regs[1]===13 && waiting()===1);
