@@ -8,6 +8,8 @@ import {canSaveFile, canPickFolder as canWrite, diskName, diskTypes, diskFiles,
 const $=s=>document.getElementById(s);
 const {source,mode}=$("options").elements;
 const paths={
+ chat:"M3 4h18v13H9l-5 4v-4H3zM7 9h10M7 13h6",
+ models:"m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5",
  fill:"M3 3h18v18H3zM3 8h18M7 5.5h.5M10 5.5h.5",
  keys:"M2 5h20v14H2zM5 9h.5M9 9h.5M13 9h.5M17 9h.5M5 12h.5M9 12h.5M13 12h.5M17 12h.5M8 15h8",
  sync:"M4 10a8 8 0 0 1 14-4l2 3m0-6v6h-6M20 14a8 8 0 0 1-14 4l-2-3m0 6v-6h6",
@@ -85,6 +87,7 @@ function setMode(value){
 }
 mode.value=radioValue("display")==="window"?"window":"original";
 function showSource(){
+ note($("quickMessage"),"");
  $("landing").classList.toggle("expanded",source.value!=="live");
  $("launchText").textContent=source.value==="file"&&!selected.length&&!activeSession?.handle?"Choose disk file":"Launch TempleOS";
  $("sourceHint").hidden=source.value!=="live";
@@ -141,6 +144,7 @@ modal.onclick=e=>{
 function guide(){
  dialog("Quick guide");
  for(const [title,body] of [
+   ["Chat with SmolLM2",'Start chat opens Chat.HC on a fresh Live CD. At You> type your question and press Enter. Press q during a reply to stop it. Use /quit to return to the desktop.'],
    ["First time here?","Choose Live CD and launch. Try 6*7; at the prompt, or select Guided tour before launch."],
    ["Keep your work","Enter a name for a fresh session. Save your files in TempleOS, then use Session → Sync & end session. Pick the name here to resume."],
    ["Disks and backups","Browser disks stay in this profile. Local disks use .tvol files. Back up saves a .tsession with the name and disk. Restore creates a separate copy."],
@@ -972,13 +976,49 @@ function activate(result,title,sync){
  syncWindow();if(windowFull&&!filled())fillTab(true,false);
  displayButtons();updateStatus();
 }
-async function launch(disk,title,sync=makeSync(radioValue("sync")==="local"?"local":"browser")){
+async function launch(disk,title,sync=makeSync(radioValue("sync")==="local"?"local":"browser"),answers=$("entry").value){
  if(modal.open)close();
- const result=await createGuest(disk,$("entry").value,false);
+ const result=await createGuest(disk,answers,false);
  activate(result,title,sync);
  if(sync.local?.handle)rememberHandle(sync.local.handle,sync.record);
  if(document.fullscreenElement)void lockEscape();
 }
+// AI shortcuts always use the bundled Live CD and a new save destination.
+// Only fixed keystrokes follow the two desktop answers, never user data.
+async function openAI(keys){
+ note($("message"),"");
+ note($("quickMessage"),"");
+ try{
+   await launch(null,"Live CD",makeSync("browser",null,"",uniqueId()),keys);
+ }catch(e){
+   if(e.name!=="AbortError")note($("quickMessage"),e.message||"Could not start TempleOS.",true);
+ }
+}
+$("chat").onclick=()=>run(()=>openAI('nn#include "::/Chat.HC";\r'));
+$("models").onclick=()=>{
+ dialog("Choose a model");
+ text("Open Models.HC on a fresh Live CD, then type the number of your model.");
+ const choices=document.createElement("dl");
+ choices.className="models";
+ for(const [key,name] of [
+   ["3","SmolLM2 135M · 92 MB"],
+   ["4","TinyStories · 1 MB"],
+   ["7","TinyLlama 1.1B · 500 MB"],
+   ["8","SmolLM2 1.7B · 994 MB"],
+   ["9","TempleOS and HolyC expert · model 8 with a trained adapter"]
+ ]){
+   const number=document.createElement("dt"),description=document.createElement("dd");
+   number.textContent=key;description.textContent=name;
+   choices.append(number,description);
+ }
+ content.append(choices);
+ text("On GitHub Pages, choices 7–9 fetch missing weights from Hugging Face. Choices 8 and 9 share a file. Use 3 or 4 offline.");
+ const instruction=document.createElement("p"),command=document.createElement("code");
+ command.textContent='#include "::/Chat.HC";';
+ instruction.append("After loading, enter ",command," at the prompt. Review generated code before running it.");
+ content.append(instruction);
+ action("Open model menu","models",()=>openAI('nn#include "::/Models.HC";\r'),"primary");
+};
 $("options").onsubmit=e=>{
  e.preventDefault();
  run(async()=>{
@@ -1106,5 +1146,6 @@ async function manage(){
 $("disks").onclick=diskPanel;
 $("install").onclick=installDialog;
 $("manage").onclick=()=>run(manage);
+$("chat").disabled=$("models").disabled=false;
 $("loading").hidden=true;$("launch").disabled=false;showSource();
 void initializeLibrary();

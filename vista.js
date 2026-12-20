@@ -29,23 +29,37 @@ function title(){
     ["111100","111100","011100","011100","011100","011100","011100","011100","011100","011100","011100","111110"],
     [],
     ["00011111000","00111111100","01110001110","11100000111","11100000111","11100000111","11100000111","11100000111","11100000111","01110001110","00111111100","00011111000"],
-    ["001111101","011111111","111000111","111000001","111100000","011111100","000111110","000001111","100000111","111000111","111111110","101111100"]
+    ["001111101","011111111","111000111","111000001","111100000","011111100","000111110","000001111","100000111","111000111","111111110","101111100"],
+    ["00011111000","00111111100","00111011100","01110001110","01110001110","01110001110","01111111110","01111111110","11100000111","11100000111","11100000111","11110001111"],
+    ["1111111","1111111","0011100","0011100","0011100","0011100","0011100","0011100","0011100","0011100","1111111","1111111"]
   ];
   letters[5]=letters[1];
-  const a=document.querySelector("#wordmark"), {rect,star,c}=paint(a,86*2,69);
+  const a=document.querySelector("#wordmark"), {rect,star,c}=paint(a,224,69);
   const dots=[];let start=4;
   letters.forEach((letter,i)=>{
-    const y=[0,4,6,7].includes(i)?34:40;
+    if(i===8)start+=9;
+    const y=[0,4,6,7,8,9].includes(i)?34:40;
     letter.forEach((row,r)=>Array.from(row).forEach((v,j)=>{
       if(v==='1') dots.push([start+j*2,y+r*2]);
     }));
     start+=Math.max(...letter.map(l=>l.length))*2+2;
   });
   for(const [x,y] of dots)rect(x-2,y-2,6,9,"#140e35");
-  for(const [x,y] of dots)rect(x,y+3,2,2,"#955348");
-  for(const [x,y] of dots)rect(x,y,2,2,y<44?"#fffbea":y<52?"#fff3ca":"#ffda8e");
+  for(const [x,y] of dots)rect(x,y+3,2,2,x>=175?"#247a85":"#955348");
+  for(const [x,y] of dots)rect(x,y,2,2,x>=175?(y<44?"#dbffff":y<52?"#9cfff6":"#55dfd9"):y<44?"#fffbea":y<52?"#fff3ca":"#ffda8e");
+  // Pixel constellations on either side of the winged cross.
+  for(const sign of [-1,1]){
+    const points=[[5,16],[18,10],[28,20],[37,6],[46,17],[55,10]];
+    const px=x=>sign===1?x:223-x;
+    for(const [i,j] of [[0,1],[0,2],[1,2],[1,3],[2,3],[2,4],[3,4],[4,5]]){
+      const [x,y]=points[i],[u,v]=points[j],steps=Math.max(u-x,Math.abs(v-y));
+      for(let k=0;k<steps;k++)
+        rect(px(x+(u-x)*k/steps),y+(v-y)*k/steps,1,1,"#90dbff91");
+    }
+    for(const [x,y] of points)star(px(x),y,1,"#9afff1");
+  }
   // A winged gold cross.
-  c.translate(2,0);
+  c.translate(28,0);
   for(const sign of [-1,1]){
     for(let k=0;k<4;k++){
       const len=27-5*k;
@@ -83,12 +97,13 @@ function scene(){
     else dot(x,y,["#acabee","#ffdebe","#8881c8","#5b51a0","#e1dbff"][rnd(5)]);
   }
   const moon=Math.round(.735*w);
+  const moonY=innerWidth>930?25:52;
   // Thin crescent with a soft stepped halo.
   if(w>345){
-    for(let i=5;i;i--)oval(moon,52,11+4*i,11+4*i,"#f6cdff09");
+    for(let i=5;i;i--)oval(moon,moonY,11+4*i,11+4*i,"#f6cdff09");
     for(let y=-12;y<=12;y++)for(let x=-12;x<=12;x++){
       if(x*x+y*y<=144&&(x-6)**2+(y+5)**2>142)
-        dot(moon+x,52+y,y<8?"#fff5c8":"#ffdc9e");
+        dot(moon+x,moonY+y,y<8?"#fff5c8":"#ffdc9e");
     }
   }
   for(const [x,y,len] of [[.28,46,18],[.21,81,8],[.86,92,12],[.64,23,9]]){

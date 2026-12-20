@@ -4,7 +4,9 @@ Chat with a pretrained model or train a small character transformer from HolyC. 
 
 ## Run in your browser
 
-[Launch TempleOS AI on GitHub Pages](https://neonprecinct.github.io/TempleOS-AI-/). Choose **Launch TempleOS**. At the prompt, type `#include "::/Models.HC";`, choose **9** and wait for the download. Then enter `#include "::/Chat.HC";`. To try the bundled 92 MB model instead, skip the model menu and open Chat.HC directly.
+[Launch TempleOS AI on GitHub Pages](https://neonprecinct.github.io/TempleOS-AI-/). Choose **Start chat** to boot a fresh Live CD straight into the bundled 92 MB model. At `You>`, type a question and press Enter. Use `/quit` to return to the HolyC prompt.
+
+For the TempleOS and HolyC expert, choose **Models → Open model menu**, enter **9** and wait for the download. Then type `#include "::/Chat.HC";`. Both shortcuts start fresh and leave saved sessions alone. Use **Launch TempleOS** for a saved disk, the desktop or the guided tour.
 
 On GitHub Pages, choices **8** and **9** share a 994 MB SmolLM2 download. Choice **7** downloads 500 MB of TinyLlama weights. The browser contacts Hugging Face only when you select a large model without a matching local copy. It verifies the file and tries to cache it. Inference and chat history stay in the browser. If downloading fails, drop the matching GGUF from [the pinned files](AI.md#local-models-and-webgpu-measurements) onto the running desktop and choose the same menu number again. Use a desktop browser with enough free memory for the model and its working buffers.
 

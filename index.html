@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111235">
 <title>TempleOS · Launch</title>
+<meta name="description" content="Run TempleOS AI in your browser. Chat with SmolLM2 from the HolyC prompt, explore models and boot the TempleOS 5.03 desktop in WebAssembly.">
+<meta property="og:title" content="TempleOS AI">
+<meta property="og:description" content="Start a conversation at the HolyC prompt. Run the model on your own computer.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath fill='%23171a48' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23ffd879' d='M13 3h6v7h8v5h-8v14h-6V15H5v-5h8z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="launch.css">
 <script type="module" src="launch.js"></script>
@@ -21,11 +24,22 @@
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main id="landing">
-  <header>
-    <h1><span class="sr">TempleOS</span><canvas id="wordmark" aria-hidden="true"></canvas></h1>
-    <div class="version">V5.03 <i></i> WebAssembly</div>
-  </header>
-  <form id="options" class="panel">
+  <form id="options">
+    <header>
+      <h1><span class="sr">TempleOS AI</span><canvas id="wordmark" aria-hidden="true"></canvas></h1>
+      <div class="version">V5.03 <i></i> WebAssembly</div>
+      <section id="quick" aria-label="Start AI on a fresh Live CD">
+        <h2>Chat at the HolyC prompt</h2>
+        <p>Ask a question in TempleOS. A browser worker runs the model on your computer.</p>
+        <div class="shortcut">
+          <button type="button" id="chat" class="primary" disabled><i data-icon="chat"></i>Start chat</button>
+          <button type="button" id="models" disabled><i data-icon="models"></i>Models</button>
+        </div>
+        <p class="caption">Fresh Live CD · SmolLM2 135M · 92 MB</p>
+        <p id="quickMessage" role="alert" hidden></p>
+      </section>
+    </header>
+    <section class="panel" id="desktopOptions" aria-label="Desktop launcher">
     <section id="library" aria-label="Sessions">
       <div class="row">
         <label class="caption" for="sessionList">Sessions</label>
@@ -77,15 +91,12 @@
       <b id="linkRule"></b>
       <button id="guide" type="button"><i data-icon="help"></i>Quick guide</button>
     </div>
-    <details class="note"><summary>Chat with the TempleOS and HolyC expert</summary>
-      <p>Launch the desktop and enter <code>#include "::/Models.HC";</code> then choose <strong>9</strong>. After loading, enter <code>#include "::/Chat.HC";</code></p>
-      <p>The GitHub Pages demo downloads weights from Hugging Face on demand. Choice 7 uses 500 MB. Choices 8 and 9 share 994 MB. Chat stays in your browser. For the smaller built-in model, run Chat.HC directly.</p>
-    </details>
     <p id="message" role="alert" hidden></p>
     <p id="loading" class="note">Loading controls…</p>
     <noscript>This launcher needs JavaScript. Use the included start script.</noscript>
+    </section>
   </form>
-  <footer>TempleOS by Terry A. Davis</footer>
+  <footer>TempleOS by Terry A. Davis <span>·</span> <a href="https://github.com/neonprecinct/TempleOS-AI-">GitHub ↗</a></footer>
 </main>
 <section id="session" hidden aria-label="Running TempleOS">
   <nav id="tools" aria-label="Session controls">
